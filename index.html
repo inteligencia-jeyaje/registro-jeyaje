@@ -47,6 +47,10 @@
     </div>
     <div id="panel-pub-rezar" class="panel-contenido active">
       <h3>Inscripciones a Ceremonias</h3>
+      <div style="background:#f5eef8; border:1px solid #d7bde2; color:#5b2c6f; padding:10px; border-radius:8px; font-size:12px; margin-bottom:12px; text-align:center;">
+        🔮 <b>¿Eres Sahumador(a) en Servicio?</b><br>
+        Por favor cambia a la pestaña morada <b>"Sahumadores (Servicio)"</b> de arriba antes de anotarte.
+      </div>
       <p style="font-size:12px; color:#7f8c8d; text-align:center; margin-top:-8px;">Registra tu asistencia para elevar el rezo en la Tribu.</p>
       <div class="card-norte">
         <div class="titulo-card">👤 Ficha de Identidad</div>
@@ -141,10 +145,23 @@
       </div>
     </div>
   </div>
+    <!-- CARTEL GRANDE DE CONFIRMACIÓN EXITOSA -->
+  <div id="modal-exito-registro" class="modal-overlay">
+    <div class="modal-box" style="border-top-color: #27ae60; text-align: center;">
+      <div style="font-size: 40px; margin-bottom: 10px;">✅</div>
+      <h3 style="color: #1e8449; margin: 0 0 10px;">¡Inscripción Recibida!</h3>
+      <p id="texto-exito-detalle" style="font-size: 14px; color: #333; line-height: 1.5; margin-bottom: 15px;"></p>
+      <p style="font-size: 12px; color: #7f8c8d; background: #f8f9f9; padding: 8px; border-radius: 6px;">
+        ⚠️ <b>No necesitas volver a registrarte.</b> La Encargada recibirá tus datos y te confirmará por WhatsApp.
+      </p>
+      <button class="save-btn" style="background-color: #27ae60; margin-top: 15px;" onclick="document.getElementById('modal-exito-registro').style.display='none'">Entendido, cerrar aviso</button>
+    </div>
+  </div>
+
   <script>
     // URL PROVISTA POR TU CUENTA DE GOOGLE APPS SCRIPT DE LA DIRECCIÓN NORTE
     // REEMPLAZA ESTA DIRECCIÓN CON TU URL LARGA QUE TERMINA EN /exec
-    const WEB_APP_URL_NORTE = "https://script.google.com/macros/s/AKfycbwbO3mUyFBapSuYMlTpokuzjP2kIb2oEivhSz55fXw90yheAFZT4sAPV-3LHrKBbMEoSw/exec";
+    const WEB_APP_URL_NORTE = "https://script.google.com/macros/s/AKfycbxa9Gi9C65-u-R6KB7FQ7f00XfiHL4HwAhDOHXeqdXkb6K2IHlSnJ-Iaxw_nM_peQU5ww/exec";
     
     var globalRegistros = [];
     var globalCeremonias = [];
@@ -194,9 +211,13 @@
       document.getElementById("panel-admin-" + id).className = "panel-contenido active";
       document.getElementById("btn-p-" + id).className = "tab-btn active";
     }
-    // D) TRANSMISIÓN PÚBLICA INTEGRAL CON ORDEN DE COLUMNAS ASENTADO
+    
+    // D) ENVÍO DE REGISTROS PÚBLICOS CON BLOQUEO DE DOBLE CLIC Y CARTEL GRANDE
     function ejecutarTransmisionPublicaNorte(modo) {
       var nombre = ""; var telf = ""; var cond = ""; var evento = ""; var sponsor = "-";
+      var btnActivo = (modo === "Rezadores") 
+        ? document.querySelector("#panel-pub-rezar .save-btn") 
+        : document.querySelector("#panel-pub-sahumar > #formulario-oculto-sahumador .save-btn");
       
       if (modo === "Rezadores") {
         nombre = document.getElementById("nombreRezador").value;
@@ -211,31 +232,45 @@
         evento = document.getElementById("select-ceremonia-sahumador").value;
       }
       
-      if (!nombre.trim() || !telf.trim()) { alert("Por favor ingresa tu nombre y número de WhatsApp."); return; }
+      var telLimpio = telf.replace(/[^0-9]/g, "");
+      if (!nombre.trim() || telLimpio.length < 8) { 
+        alert("⚠️ Por favor ingresa tu nombre completo y un número de WhatsApp válido (con código de país, mínimo 8 dígitos)."); 
+        return; 
+      }
       if (!evento) { alert("Por favor selecciona una ceremonia activa de la lista."); return; }
       
-      avisarEstado("Sincronizando con la Dirección del Norte...");
+      // Bloquear botón para evitar clics repetidos
+      var textoOriginalBtn = btnActivo.innerText;
+      btnActivo.disabled = true;
+      btnActivo.innerText = "⏳ Registrando en el Altar, espera un momento...";
+      btnActivo.style.opacity = "0.6";
 
       var datos = {
         target_sheet: "Rezadores",
         tipo: modo === "Rezadores" ? "Asistente" : "Sahumador",
-        n: nombre,
-        w: telf,
-        cat: cond,    // Guarda condición en la columna E ({categoria})
-        evento: evento, // Guarda ceremonia en la columna F ({ceremonia})
-        e: sponsor   // Guarda el Invitado Por en la columna G ("Notas")
+        n: nombre.trim(),
+        w: telLimpio,
+        cat: cond,
+        evento: evento,
+        e: sponsor.trim()
       };
 
       fetch(WEB_APP_URL_NORTE, {
         method: "POST",
         mode: "no-cors",
-        redirect: "follow",
-        cache: "no-cache",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify(datos)
       })
       .then(function() {
-        avisarEstado("🔥 ¡Tu registro ha sido enviado con éxito! Hecho está.");
+        // Restaurar botón
+        btnActivo.disabled = false;
+        btnActivo.innerText = textoOriginalBtn;
+        btnActivo.style.opacity = "1";
+
+        // Mostrar Cartel Grande Obligatorio
+        document.getElementById("texto-exito-detalle").innerHTML = 
+          "Hemos anotado a <b>" + nombre.trim() + "</b><br>en la ceremonia:<br>🔥 <b>" + evento + "</b>";
+        document.getElementById("modal-exito-registro").style.display = "flex";
+
         if (modo === "Rezadores") {
           document.getElementById("nombreRezador").value = ""; document.getElementById("telefono").value = "";
           document.getElementById("invitadoPorPersona").value = "";
@@ -246,6 +281,12 @@
           document.getElementById("formulario-oculto-sahumador").style.display = "none";
         }
         cargarDatosDireccionNorte();
+      })
+      .catch(function() {
+        btnActivo.disabled = false;
+        btnActivo.innerText = textoOriginalBtn;
+        btnActivo.style.opacity = "1";
+        alert("❌ Error de conexión. Verifica tu internet e intenta nuevamente.");
       });
     }
 
