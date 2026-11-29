@@ -408,7 +408,98 @@
         });
     }
 
-    // H) PROCESAR REPORTE TEXTO PLANO POR CEREMONIA
+    // H) LECTURA MAESTRA DE GOOGLE SHEETS
+    function cargarDatosDireccionNorte() {
+      var listaBox = document.getElementById("listado-rezadores-vivos");
+      var comboCajaRezador = document.getElementById("select-ceremonia-dinamica");
+      var comboCajaSahuma = document.getElementById("select-ceremonia-sahumador");
+      var comboEdit = document.getElementById("edit-ceremonia");
+      var comboReporte = document.getElementById("select-reporte-evento");
+      var contenedorCeremonias = document.getElementById("bloque-ceremonias-vivas");
+      
+      if (listaBox) listaBox.innerHTML = "<p style='font-size:12px; color:#7f8c8d;'>Leyendo registros oficiales del Norte...</p>";
+      
+      fetch(WEB_APP_URL_NORTE)
+        .then(function(res) { return res.json(); })
+        .then(function(data) {
+          globalRegistros = data.registros || [];
+          globalCeremonias = data.ceremonias || []; 
+          pAsistente = data.plantillaAsistente || "";
+          pStaff = data.plantillaStaff || "";
+          serverPassE = data.passE || "Norte2026";
+          serverPassS = data.passS || "Fuego2026";
+          
+          // 1. Cartelera de Convocatorias con Botón de Borrar Ceremonia
+          if (contenedorCeremonias) {
+            contenedorCeremonias.innerHTML = "";
+            if (globalCeremonias.length === 0) {
+              contenedorCeremonias.innerHTML = "<p style='font-size:12px; color:#7f8c8d; text-align:center;'>No hay ceremonias activas.</p>";
+            } else {
+              for (var c = 0; c < globalCeremonias.length; c++) {
+                var ev = globalCeremonias[c];
+                var divC = document.createElement("div");
+                divC.className = "ceremonia-card-norte";
+                divC.innerHTML = "<b>🔥 Altar:</b> " + ev.nombre + "<br>" +
+                                "<b>🗓️ Fecha:</b> " + ev.fecha + "<br>" +
+                                "<b>📍 Lugar:</b> " + ev.lugar + "<br>" +
+                                '<div style="display:flex; gap:6px; margin-top:8px;">' +
+                                  '<button class="wa-send-btn" style="background-color:#16a085; margin-top:0; flex:1;" onclick="dispararConvocatoriaCeremonia(' + c + ')">📢 Compartir Convocatoria</button>' +
+                                  '<button class="wa-send-btn" style="background-color:#c0392b; margin-top:0; width:45px;" onclick="ejecutarEliminacionCeremonia(' + ev.fila + ')">🗑️</button>' +
+                                '</div>';
+                contenedorCeremonias.appendChild(divC);
+              }
+            }
+          }
+
+          // 2. Poblar desplegables de ceremonias (incluyendo el Modal de Edición)
+          if (comboCajaRezador && comboCajaSahuma && comboReporte) {
+            comboCajaRezador.innerHTML = "";
+            comboCajaSahuma.innerHTML = "";
+            if (comboEdit) comboEdit.innerHTML = "";
+            comboReporte.innerHTML = "<option value=''>-- Selecciona un evento para generar lista --</option>";
+            for (var j = 0; j < globalCeremonias.length; j++) {
+              var nomEv = globalCeremonias[j].nombre;
+              var optR = document.createElement("option"); optR.value = nomEv; optR.innerText = nomEv; comboCajaRezador.appendChild(optR);
+              var optS = document.createElement("option"); optS.value = nomEv; optS.innerText = nomEv; comboCajaSahuma.appendChild(optS);
+              if (comboEdit) { var optE = document.createElement("option"); optE.value = nomEv; optE.innerText = nomEv; comboEdit.appendChild(optE); }
+              var optP = document.createElement("option"); optP.value = nomEv; optP.innerText = nomEv; comboReporte.appendChild(optP);
+            }
+          }
+          
+          // 3. Lista de Espera con Botones: Confirmar, Editar (✏️) y Borrar (🗑️)
+          if (listaBox) {
+            if (globalRegistros.length === 0) {
+              listaBox.innerHTML = "<p style='font-size:12px; color:#7f8c8d;'>No hay voces registradas aún.</p>";
+              return;
+            }
+            listaBox.innerHTML = "";
+            for (var i = 0; i < globalRegistros.length; i++) {
+              var r = globalRegistros[i];
+              var div = document.createElement("div");
+              div.className = "rezador-row";
+              
+              var sponsorTxt = (r.sponsor && r.sponsor !== "-") ? " <br><b>🔀 Invitado por:</b> " + r.sponsor : "";
+              div.style.borderLeftColor = (r.tipo === "Sahumador") ? "#7d3c98" : "#e74c3c";
+              
+              div.innerHTML = "<b>👤 Nombre:</b> " + r.n + " (" + r.tipo + ")<br>" +
+                              "<b>📱 Teléfono:</b> " + r.w + "<br>" +
+                              "<b>✨ Condición:</b> " + r.cat + sponsorTxt + "<br>" +
+                              "<b>🔥 Ceremonia:</b> " + r.evento + "<br>" +
+                              '<div style="display:flex; gap:5px; margin-top:8px;">' +
+                                '<button class="wa-send-btn" style="margin-top:0; flex:1;" onclick="dispararConfirmacionWhatsApp(' + i + ')">📲 Confirmar</button>' +
+                                '<button class="wa-send-btn" style="margin-top:0; width:45px; background-color:#f39c12;" onclick="abrirModalEdicion(' + i + ')">✏️</button>' +
+                                '<button class="wa-send-btn" style="margin-top:0; width:45px; background-color:#c0392b;" onclick="ejecutarEliminacionFilaEnSheets(' + r.fila + ')">🗑️</button>' +
+                              '</div>';
+              listaBox.appendChild(div);
+            }
+          }
+          procesarListaTextoPlanoWhatsApp();
+        }).catch(function(err) {
+          if (listaBox) listaBox.innerHTML = "<p style='font-size:12px; color:#c0392b;'>Error de sincronización. Verifica la URL del Script.</p>";
+        });
+    }
+
+    // I) GENERAR LISTA DE ASISTENCIA EN TEXTO PLANO
     function procesarListaTextoPlanoWhatsApp() {
       var evSeleccionado = document.getElementById("select-reporte-evento").value;
       var outBox = document.getElementById("out-lista-texto");
@@ -428,12 +519,12 @@
       
       var txt = "🔥 *LISTA DE ASISTENCIA: " + evSeleccionado.toUpperCase() + "* 🔥\n";
       txt += "----------------------------------------\n\n";
-      txt += "♨️ *SAHUMADORES (En Servicio):*\n";
-      if (arrayServidores.length === 0) txt += "   _Sin Sahumadores registrados aún_\n";
+      txt += "🔮 *SAHUMADORES (Servicio):*\n";
+      if (arrayServidores.length === 0) txt += "   _Sin servidores asignados aún_\n";
       for (var s = 0; s < arrayServidores.length; s++) { txt += "   " + (s + 1) + ". " + arrayServidores[s] + "\n"; }
       
       txt += "\n👥 *ASISTENTES REGISTRADOS:*\n";
-      if (arrayAsistentes.length === 0) txt += "   _Sin asistentes inscritos aún_\n";
+      if (arrayAsistentes.length === 0) txt += "   _Sin participantes inscritos aún_\n";
       for (var a = 0; a < arrayAsistentes.length; a++) { txt += "   " + (a + 1) + ". " + arrayAsistentes[a] + "\n"; }
       txt += "\n----------------------------------------\n🎯 _Tribu Jeyajé Arco Iris_";
       
@@ -442,82 +533,80 @@
 
     function copiarListaTextoPlanoMemoria() {
       var outBox = document.getElementById("out-lista-texto");
-      if (outBox.style.display === "none" || !outBox.innerText) { alert("Por favor selecciona una ceremonia con inscritos primero."); return; }
+      if (outBox.style.display === "none" || !outBox.innerText) { alert("Selecciona una ceremonia primero."); return; }
       navigator.clipboard.writeText(outBox.innerText).then(function() {
-        alert("📋 ¡Lista de asistencia copiada al portapapeles! Ya puedes ir a WhatsApp y pegarla.");
+        alert("📋 ¡Lista copiada al portapapeles! Ya puedes pegarla en WhatsApp.");
       });
     }
 
-    // I) ELIMINACIÓN DE FILA DIRECTA EN SHEETS
+    // J) ELIMINAR REGISTRO O CEREMONIA
     function ejecutarEliminacionFilaEnSheets(numeroFila) {
-      if (!confirm("⚠️ ¿Estás seguro de que deseas eliminar permanentemente este registro de la base de datos?")) return;
-      avisarEstado("Borrando fila del historial...");
-      fetch(WEB_APP_URL_NORTE, { method: "POST", body: JSON.stringify({ action: "borrarFila", filaTarget: numeroFila }) })
-      .then(function() { alert("🗑️ Registro eliminado de forma definitiva."); cargarDatosDireccionNorte(); });
+      if (!confirm("⚠️ ¿Eliminar permanentemente este registro?")) return;
+      avisarEstado("Eliminando registro...");
+      fetch(WEB_APP_URL_NORTE, { method: "POST", mode: "no-cors", body: JSON.stringify({ action: "borrarFila", filaTarget: numeroFila }) })
+      .then(function() { setTimeout(cargarDatosDireccionNorte, 1000); });
     }
 
-    // J) DISPARADOR DE CONVOCATORIA GENERAL CON AISLAMIENTO DE PROTOCOLO ESTÁTICO
+    function ejecutarEliminacionCeremonia(numeroFila) {
+      if (!confirm("⚠️ ¿Eliminar esta ceremonia de la cartelera?")) return;
+      avisarEstado("Eliminando ceremonia...");
+      fetch(WEB_APP_URL_NORTE, { method: "POST", mode: "no-cors", body: JSON.stringify({ action: "borrarCeremonia", filaTarget: numeroFila }) })
+      .then(function() { setTimeout(cargarDatosDireccionNorte, 1000); });
+    }
+
+    // K) DISPARADOR CONVOCATORIA GENERAL
     function dispararConvocatoriaCeremonia(indexCeremonia) {
       var ev = globalCeremonias[indexCeremonia];
-      if (!ev) { alert("Ceremonia no encontrada."); return; }
-      
+      if (!ev) return;
       var txtConvocatoria = "✨ *CONVOCATORIA TRIBAL - TRIBU JEYAJÉ ARCO IRIS* ✨\n\n" +
-                              "Hermanos, nos encontramos para unificar el rezo en la próxima Ceremonia:\n" +
+                              "Hermanos, nos encontramos para unificar el rezo en el próximo altar del Aire:\n" +
                               "🔥 *Ceremonia:* " + ev.nombre + "\n" +
                               "🗓️ *Fecha y Hora:* " + ev.fecha + "\n" +
                               "📍 *Lugar:* " + ev.lugar + "\n\n" +
-                              "Por favor, confirma tu asistencia registrándote en nuestra aplicación oficial. https://inteligencia-jeyaje.github.io/registro-jeyaje/ ¡Ven con el corazón encendido!";
-      
-      // 🔒 SOLDADURA ESTÁTICA RÍGIDA: Fuerza la barra oblicua e impide el colapso del navegador en la notebook
-      var prefijoConvocatoria = "https:" + "//" + "wa.me" + "/";
-      var urlWa = prefijoConvocatoria + "?text=" + encodeURIComponent(txtConvocatoria);
-      
-      // Redirección directa en la pestaña activa de tu notebook libre de bloqueos pop-ups
-      window.location.href = urlWa;
+                              "Por favor, confirma tu asistencia registrándote en nuestra aplicación oficial. ¡Tu voz sostiene el fuego!";
+      var prefijo = "https:" + "//" + "wa.me" + "/";
+      window.location.href = prefijo + "?text=" + encodeURIComponent(txtConvocatoria);
     }
 
-    // K) DISPARADOR INDIVIDUAL (Notebook Anti-404 y Anti-Bloqueos)
-    function dispararWhatsAppNorteClonado(indexRezador, modoEnvio) {
+    // L) DISPARADOR INDIVIDUAL DE CONFIRMACIÓN (Reemplaza {fecha}, {lugar} y {condicion})
+    function dispararConfirmacionWhatsApp(indexRezador) {
       var item = globalRegistros[indexRezador];
       if (!item || !item.w || item.w === "-") { alert("Número de WhatsApp inválido."); return; }
       
-      var textFinal = ""; var fillFecha = ""; var fillLugar = "";
+      var fillFecha = "Fecha programada"; 
+      var fillLugar = "Altar designado";
       for (var c = 0; c < globalCeremonias.length; c++) {
         if (globalCeremonias[c].nombre === item.evento) {
-          fillFecha = globalCeremonias[c].fecha; fillLugar = globalCeremonias[c].lugar;
+          fillFecha = globalCeremonias[c].fecha; 
+          fillLugar = globalCeremonias[c].lugar;
           break;
         }
       }
 
-      if (modoEnvio === "confirmar") {
-        var template = (item.cat === "Invitado Nuevo") ? pAsistente : pStaff;
-        if (!template) {
-          template = "¡Hola *{nombre}*! 🌀 Confirmamos tu registro para la Ceremonia de: *{ceremonia}*. ¡Nos unimos contigo en el rezo!";
-        }
-        textFinal = template.replace(/{nombre}/g, item.n)
-                            .replace(/{categoria}/g, item.cat)
-                            .replace(/{ceremonia}/g, item.evento);
-        textFinal += "\n\n🗓️ *Fecha:* " + (fillFecha || "Fecha programada") + "\n📍 *Lugar:* " + (fillLugar || "Templo designado");
-      } else {
-        textFinal = "¡Hola *" + item.n + "*! 🌀 Te enviamos este breve recordatorio para nuestro próximo encuentro en la ceremonia:\n" +
-                    "🔥 *Ceremonia:* " + item.evento + "\n" +
-                    "🗓️ *Fecha y Hora:* " + fillFecha + "\n" +
-                    "📍 *Lugar:* " + fillLugar + "\n\n" +
-                    "Tu presencia expande el Fuego de la Tribu. ¡Nos vemos en la Ceremonia! 🕯️";
+      var template = (item.tipo === "Sahumador") ? pStaff : pAsistente;
+      if (!template) {
+        template = "¡Hola {nombre}! 🌀 Confirmamos tu registro como {categoria} para la {ceremonia}.\n\n🗓️ Fecha: {fecha}\n📍 Lugar: {lugar}";
       }
+
+      var textFinal = template.replace(/{nombre}/gi, item.n)
+                              .replace(/{categoria}/gi, item.cat)
+                              .replace(/{condicion}/gi, item.cat)
+                              .replace(/{ceremonia}/gi, item.evento)
+                              .replace(/{fecha}/gi, fillFecha)
+                              .replace(/{lugar}/gi, fillLugar);
       
-      // 🔒 FILTRADO EXTREMO: Extrae única y exclusivamente los dígitos numéricos borrando textos pegados
       var numeroLimpio = item.w.toString().replace(/[^0-9]/g, "");
-      
-      // 🔒 ESTRUCTURA ESTÁTICA PLANA CERRADA: Obliga al navegador a inyectar el protocolo completo y la barra divisoria
-      var prefijoSeguro = "https:" + "//" + "wa.me" + "/";
-      var urlWa = prefijoSeguro + numeroLimpio + "?text=" + encodeURIComponent(textFinal);
-      
-      // Ejecución limpia directa en la barra de locación de tu notebook
-      window.location.href = urlWa;
+      var prefijo = "https:" + "//" + "wa.me" + "/";
+      window.location.href = prefijo + numeroLimpio + "?text=" + encodeURIComponent(textFinal);
     }
 
-    window.onload = cargarDatosDireccionNorte;
+    // M) ARRANQUE AUTOMÁTICO Y RECUPERACIÓN DE SESIÓN
+    window.onload = function() {
+      cargarDatosDireccionNorte();
+      if (sessionStorage.getItem("norte_admin_autorizado") === "true") {
+        document.getElementById("sec-admin-norte").style.display = "block";
+      }
+    };
   </script>
 </body>
 </html>
