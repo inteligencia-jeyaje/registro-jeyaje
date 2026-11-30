@@ -12,7 +12,6 @@
     body { font-family: 'Segoe UI', Arial, sans-serif; margin: 0; padding: 12px; background-color: #f4f7f6; color: #333; }
     .container { max-width: 500px; margin: auto; background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); border-top: 6px solid #e74c3c; position: relative; }
     .header-jeyaje { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 15px; border-bottom: 1px solid #e2e8f0; padding-bottom: 12px; }
-    .logo-jeyaje-img { width: 50px; height: 50px; object-fit: contain; }
     .titulo-jeyaje-main { font-size: 20px; font-weight: bold; color: #2c3e50; margin: 0; }
     h3 { text-align: center; color: #2c3e50; margin-top: 5px; font-size: 16px; }
     .card-norte { background: #fdfdfd; border: 1px solid #fadbd8; padding: 15px; border-radius: 8px; margin-bottom: 12px; text-align: left; }
@@ -31,8 +30,9 @@
     .panel-encargada { display: none; margin-top: 20px; border-top: 2px dashed #e74c3c; padding-top: 15px; }
     .ceremonia-card-norte { background: #fdfefe; border: 1px solid #d5dbdb; border-left: 5px solid #16a085; padding: 12px; border-radius: 6px; margin-bottom: 10px; text-align: left; font-size: 13px; }
     .rezador-row { background: #f9fbfb; border: 1px solid #cbd5e0; border-left: 5px solid #e74c3c; padding: 12px; border-radius: 6px; margin-bottom: 10px; text-align: left; font-size: 13px; color: #333; }
-    button.wa-send-btn { background-color: #0288d1; color: white; border: none; padding: 8px 12px; border-radius: 4px; font-size: 12px; font-weight: bold; cursor: pointer; width: 100%; margin-top: 8px; box-sizing: border-box; }
+    button.wa-send-btn { background-color: #0288d1; color: white; border: none; padding: 8px 10px; border-radius: 4px; font-size: 12px; font-weight: bold; cursor: pointer; margin-top: 8px; box-sizing: border-box; }
     .reporte-output { background: #f7fbfb; padding: 12px; border-radius: 6px; font-family: monospace; white-space: pre-wrap; font-size: 12px; color: #2c3e50; margin-top: 10px; border: 1px solid #cbd5e0; border-left: 4px solid #16a085; }
+    #status-box { display: none; padding: 10px; border-radius: 6px; margin-bottom: 12px; font-size: 13px; font-weight: bold; text-align: center; background: #d4efdf; color: #145a32; border: 1px solid #a9dfbf; }
   </style>
 </head>
 <body>
@@ -43,21 +43,23 @@
     <div id="status-box"></div>
     <div class="tabs-norte" id="bloque-pestañas-publicas">
       <button class="tab-btn active" id="btn-pub-rezar" onclick="cambiarSeccionPublica('rezar')">👥 Asistentes</button>
-      <button class="tab-btn" id="btn-pub-sahumar" onclick="cambiarSeccionPublica('sahumar')">♨️ Sahumadores (En Servicio)</button>
+      <button class="tab-btn" id="btn-pub-sahumar" onclick="cambiarSeccionPublica('sahumar')">♨ Sahumadores (En Servicio)</button>
     </div>
+
+    <!-- SECCIÓN PÚBLICA 1: ASISTENTES -->
     <div id="panel-pub-rezar" class="panel-contenido active">
       <h3>Inscripciones a Ceremonias</h3>
       <div style="background:#f5eef8; border:1px solid #d7bde2; color:#5b2c6f; padding:10px; border-radius:8px; font-size:12px; margin-bottom:12px; text-align:center;">
-        🔮 <b>¿Eres Sahumador(a) en Servicio?</b><br>
-        Por favor cambia a la pestaña morada <b>"Sahumadores (Servicio)"</b> de arriba antes de anotarte.
+        🔥 <b>¿Eres Sahumador(a) en Servicio?</b><br>
+        Por favor cambia a la pestaña morada <b>"Sahumadores (En Servicio)"</b> de arriba antes de anotarte.
       </div>
-      <p style="font-size:12px; color:#7f8c8d; text-align:center; margin-top:-8px;">Registra tu asistencia para elevar el rezo en la Tribu.</p>
+      <p style="font-size:12px; color:#7f8c8d; text-align:center; margin-top:-4px;">Registra tu asistencia para elevar el rezo en la Tribu.</p>
       <div class="card-norte">
         <div class="titulo-card">👤 Ficha de Identidad</div>
         <label>Nombre Completo:</label>
         <input type="text" id="nombreRezador" placeholder="Ej. Juan Carlos Flores">
         <label>Número de WhatsApp:</label>
-        <input type="text" id="telefono" placeholder="Ej. 59170000000">
+        <input type="text" id="telefono" placeholder="Ej. 59170000000 (Incluir código de país)">
       </div>
       <div class="card-norte">
         <div class="titulo-card">🔥 Templo y Ceremonia</div>
@@ -75,6 +77,7 @@
       </div>
       <button class="save-btn" onclick="ejecutarTransmisionPublicaNorte('Rezadores')">Enviar Mi Inscripción 🪪</button>
     </div>
+    <!-- SECCIÓN PÚBLICA 2: SAHUMADORES -->
     <div id="panel-pub-sahumar" class="panel-contenido">
       <h3 style="color: #7d3c98;">Registro de Portadores de Fuego</h3>
       <p style="font-size:11px; color:#7f8c8d; text-align:center; margin-top:-8px;">Inscripción exclusiva para Sahumadores que sostienen el Fuego.</p>
@@ -90,10 +93,10 @@
           <label>Nombre Completo:</label>
           <input type="text" id="nombreSahumador" placeholder="Ej. Ana María Claros">
           <label>Número de WhatsApp:</label>
-          <input type="text" id="telefonoSahumador" placeholder="Ej. 59170000000">
+          <input type="text" id="telefonoSahumador" placeholder="Ej. 59170000000 (Incluir código de país)">
         </div>
         <div class="card-norte" style="border-color: #bb8fce;">
-          <div class="titulo-card" style="color: #bb8fce; border-bottom-color: #bb8fce;">🔥 Intención del Servicio</div>
+          <div class="titulo-card" style="color: #7d3c98; border-bottom-color: #bb8fce;">🔥 Intención del Servicio</div>
           <label>Selecciona la Ceremonia a Servir:</label>
           <select class="combo-ceremonias-clase" id="select-ceremonia-sahumador"></select>
           <label>Condición del Sahumador:</label>
@@ -105,7 +108,11 @@
         <button class="save-btn" style="background-color: #7d3c98;" onclick="ejecutarTransmisionPublicaNorte('Sahumadores')">Sellar Compromiso de Servicio 🔥</button>
       </div>
     </div>
+
+    <!-- ENGRANAJE PRIVADO -->
     <div class="secret-trigger" onclick="abrirConsolaEncargada()">⚙️</div>
+
+    <!-- CONSOLA ADMINISTRATIVA (AIRE DEL NORTE) -->
     <div id="sec-admin-norte" class="panel-encargada">
       <h3>🦅 Consola Administrativa (Aire del Norte)</h3>
       <div class="tabs-norte">
@@ -113,6 +120,8 @@
         <button class="tab-btn" id="btn-p-crear" onclick="cambiarPestañaAdmin('crear')">➕ Crear Evento</button>
         <button class="tab-btn" id="btn-p-convoc" onclick="cambiarPestañaAdmin('convoc')">📢 Convocatorias</button>
       </div>
+
+      <!-- SUBPESTAÑA A: LISTA DE ESPERA -->
       <div id="panel-admin-lista" class="panel-contenido active">
         <div class="card-norte">
           <div class="titulo-card">Asistentes en Lista de Espera</div>
@@ -124,19 +133,22 @@
           <div id="listado-rezadores-vivos" style="margin-top:15px;"></div>
         </div>
       </div>
+
+      <!-- SUBPESTAÑA B: CREAR CEREMONIA -->
       <div id="panel-admin-crear" class="panel-contenido">
         <div class="card-norte" style="border-left: 5px solid #2980b9;">
           <div class="titulo-card" style="color:#2980b9; border-bottom-color:#2980b9;">➕ Publicar Nueva Ceremonia en Cartelera</div>
           <label>Nombre de la Ceremonia:</label>
-          <input type="text" id="crear-ev-nombre" placeholder="Ej. Ceremonia de la Pachamama">
-          <label>Fecha y Hora del Ceremonia:</label>
-          <input type="text" id="crear-ev-fecha" placeholder="Ej. Sábado 14 de Noviembre - 19:30">
+          <input type="text" id="crear-ev-nombre" placeholder="Ej. Día del Sahumador">
+          <label>Fecha y Hora de la Ceremonia:</label>
+          <input type="text" id="crear-ev-fecha" placeholder="Ej. Viernes 20 de Noviembre - 19:00">
           <label>Lugar / Ubicación Geográfica:</label>
-          <input type="text" id="crear-ev-lugar" placeholder="Ej. Templo de Jeyajé, Av. Paraguá y 4to Anillo">
+          <input type="text" id="crear-ev-lugar" placeholder="Ej. Templo del Norte (Pega link de Maps aquí)">
           <button class="save-btn" style="background-color:#2980b9;" onclick="ejecutarAsientoNuevaCeremonia()">Inaugurar Ceremonia en la Red 🔒</button>
         </div>
       </div>
 
+      <!-- SUBPESTAÑA C: CONVOCATORIAS -->
       <div id="panel-admin-convoc" class="panel-contenido">
         <div class="card-norte" style="border-left: 5px solid #16a085;">
           <div class="titulo-card" style="color:#16a085; border-bottom-color:#16a085;">📢 Convocatorias Generales Dinámicas</div>
@@ -145,9 +157,37 @@
       </div>
     </div>
   </div>
-    <!-- CARTEL GRANDE DE CONFIRMACIÓN EXITOSA -->
+
+  <!-- MODAL FLOTANTE PARA EDITAR REGISTROS EN VIVO -->
+  <div id="modal-editar-registro" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 1000; justify-content: center; align-items: center; padding: 15px; box-sizing: border-box;">
+    <div style="background: white; padding: 20px; border-radius: 12px; width: 100%; max-width: 420px; border-top: 6px solid #f39c12; box-shadow: 0 5px 20px rgba(0,0,0,0.2);">
+      <h3 style="color:#d35400; margin-top:0;">✏️ Editar Registro</h3>
+      <input type="hidden" id="edit-fila-num">
+      <label>Nombre Completo:</label>
+      <input type="text" id="edit-nombre">
+      <label>Número de WhatsApp:</label>
+      <input type="text" id="edit-telefono">
+      <label>Ceremonia Asignada:</label>
+      <select class="combo-ceremonias-clase" id="edit-ceremonia"></select>
+      <label>Condición / Categoría:</label>
+      <select id="edit-categoria">
+        <option value="Miembro de Comunidad Jeyajé">Miembro de Comunidad Jeyajé</option>
+        <option value="Invitado Nuevo">Invitado Nuevo</option>
+        <option value="Sahumador de Tribu Jeyajé">Sahumador de Tribu Jeyajé</option>
+        <option value="Pájaro Solitario">Pájaro Solitario</option>
+      </select>
+      <label>Invitado Por (Opcional):</label>
+      <input type="text" id="edit-sponsor">
+      <div style="display:flex; gap:8px; margin-top:15px;">
+        <button class="save-btn" style="background-color:#27ae60; margin-top:0;" onclick="guardarCambiosEdicion()">💾 Guardar Cambios</button>
+        <button class="save-btn" style="background-color:#7f8c8d; margin-top:0;" onclick="cerrarModalEdicion()">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CARTEL GRANDE DE CONFIRMACIÓN EXITOSA -->
   <div id="modal-exito-registro" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 1000; justify-content: center; align-items: center; padding: 15px; box-sizing: border-box;">
-    <div class="modal-box" style="border-top-color: #27ae60; text-align: center;">
+    <div style="background: white; padding: 20px; border-radius: 12px; width: 100%; max-width: 420px; border-top: 6px solid #27ae60; box-shadow: 0 5px 20px rgba(0,0,0,0.2); text-align: center;">
       <div style="font-size: 40px; margin-bottom: 10px;">✅</div>
       <h3 style="color: #1e8449; margin: 0 0 10px;">¡Inscripción Recibida!</h3>
       <p id="texto-exito-detalle" style="font-size: 14px; color: #333; line-height: 1.5; margin-bottom: 15px;"></p>
@@ -157,27 +197,24 @@
       <button class="save-btn" style="background-color: #27ae60; margin-top: 15px;" onclick="document.getElementById('modal-exito-registro').style.display='none'">Entendido, cerrar aviso</button>
     </div>
   </div>
-
   <script>
-    // URL PROVISTA POR TU CUENTA DE GOOGLE APPS SCRIPT DE LA DIRECCIÓN NORTE
-    // REEMPLAZA ESTA DIRECCIÓN CON TU URL LARGA QUE TERMINA EN /exec
-    const WEB_APP_URL_NORTE = "https://script.google.com/macros/s/AKfycbxa9Gi9C65-u-R6KB7FQ7f00XfiHL4HwAhDOHXeqdXkb6K2IHlSnJ-Iaxw_nM_peQU5ww/exec";
-    
+    // PEGA AQUÍ TU URL DE GOOGLE APPS SCRIPT QUE TERMINA EN /exec
+    const WEB_APP_URL_NORTE = "https://script.google.com/macros/s/AKfycbxa9Gi9C65-u-R6KB7FQ7f00XfiHL4HwAhDOHXeqdXkb6K2IHlSnJ-Iaxw_nM_peQU5ww/exec";    
     var globalRegistros = [];
     var globalCeremonias = [];
     var pAsistente = "";
     var pStaff = "";
-    var serverPassE = "Norte2026";
-    var serverPassS = "Fuego2026";
+    var serverPassE = "";
+    var serverPassS = "";
 
     function avisarEstado(txt) {
       var box = document.getElementById("status-box");
-      box.innerText = txt; box.className = "ok"; box.style.display = "block";
+      box.innerText = txt; box.style.display = "block";
       window.scrollTo(0,0);
       setTimeout(function() { box.style.display = "none"; }, 4000);
     }
 
-    // A) NAVEGACIÓN PÚBLICA: ALTERNAR ASISTENTES VS SAHUMADORES
+    // A) NAVEGACIÓN PÚBLICA
     function cambiarSeccionPublica(id) {
       document.getElementById("panel-pub-rezar").className = "panel-contenido";
       document.getElementById("panel-pub-sahumar").className = "panel-contenido";
@@ -190,18 +227,19 @@
       document.getElementById("marco-norte-main").style.borderTopColor = id === "sahumar" ? "#7d3c98" : "#e74c3c";
     }
 
-    // B) VALIDACIÓN DE LLAVE DE SERVIDORES DESDE EL SHEETS
+    // B) VALIDACIÓN DE CLAVE SAHUMADORES
     function validarIngresoFichaSahumador() {
-      var claveInput = document.getElementById("claveValidarSahumador").value;
-      if (claveInput === serverPassS || claveInput === "cOpAl") {
+      var claveInput = document.getElementById("claveValidarSahumador").value.trim();
+      if (!serverPassS) { alert("⏳ Sincronizando credenciales con Google Sheets, intenta en 2 segundos."); return; }
+      if (claveInput === serverPassS) {
         document.getElementById("bloque-autenticacion-sahumador").style.display = "none";
         document.getElementById("formulario-oculto-sahumador").style.display = "block";
       } else {
-        alert("❌ Clave de Sahumador(a) Incorrecta. Solicita la llave al Encargado.");
+        alert("❌ Clave de Servidor Incorrecta. Solicita la llave al Encargado.");
       }
     }
 
-    // C) CONTROL DE PESTAÑAS ADMINISTRATIVAS INTERNAS
+    // C) NAVEGACIÓN ADMINISTRATIVA
     function cambiarPestañaAdmin(id) {
       var panes = document.getElementById("sec-admin-norte").getElementsByClassName("panel-contenido");
       var btns = document.getElementById("sec-admin-norte").getElementsByClassName("tab-btn");
@@ -211,7 +249,7 @@
       document.getElementById("panel-admin-" + id).className = "panel-contenido active";
       document.getElementById("btn-p-" + id).className = "tab-btn active";
     }
-    
+
     // D) ENVÍO DE REGISTROS PÚBLICOS CON BLOQUEO DE DOBLE CLIC Y CARTEL GRANDE
     function ejecutarTransmisionPublicaNorte(modo) {
       var nombre = ""; var telf = ""; var cond = ""; var evento = ""; var sponsor = "-";
@@ -239,10 +277,9 @@
       }
       if (!evento) { alert("Por favor selecciona una ceremonia activa de la lista."); return; }
       
-      // Bloquear botón para evitar clics repetidos
       var textoOriginalBtn = btnActivo.innerText;
       btnActivo.disabled = true;
-      btnActivo.innerText = "⏳ Registrando en el Altar, espera un momento...";
+      btnActivo.innerText = "⏳ Registrando, espera un momento...";
       btnActivo.style.opacity = "0.6";
 
       var datos = {
@@ -261,12 +298,10 @@
         body: JSON.stringify(datos)
       })
       .then(function() {
-        // Restaurar botón
         btnActivo.disabled = false;
         btnActivo.innerText = textoOriginalBtn;
         btnActivo.style.opacity = "1";
 
-        // Mostrar Cartel Grande Obligatorio
         document.getElementById("texto-exito-detalle").innerHTML = 
           "Hemos anotado a <b>" + nombre.trim() + "</b><br>en la ceremonia:<br>🔥 <b>" + evento + "</b>";
         document.getElementById("modal-exito-registro").style.display = "flex";
@@ -290,16 +325,25 @@
       });
     }
 
-    // E) FILTRO DE ENTRADA EXCLUSIVO ENCARGADA
+    // E) ACCESO ENCARGADA CON SESIÓN PERSISTENTE
     function abrirConsolaEncargada() {
-      var clave = prompt("Introduce la clave del (la) Encargado(a) del Norte:");
-      if (clave === serverPassE || clave === "chOchIs") { 
+      if (sessionStorage.getItem("norte_admin_autorizado") === "true") {
         document.getElementById("sec-admin-norte").style.display = "block";
         cargarDatosDireccionNorte();
-      } else if (clave !== null) { alert("❌ Clave incorrecta."); }
+        return;
+      }
+      if (!serverPassE) { alert("⏳ Sincronizando credenciales con Google Sheets, intenta en 2 segundos."); return; }
+      var clave = prompt("Introduce la clave de la Encargada del Norte:");
+      if (clave !== null && clave.trim() === serverPassE) { 
+        sessionStorage.setItem("norte_admin_autorizado", "true");
+        document.getElementById("sec-admin-norte").style.display = "block";
+        cargarDatosDireccionNorte();
+      } else if (clave !== null) { 
+        alert("❌ Clave incorrecta."); 
+      }
     }
 
-    // F) CREACIÓN DE NUEVA CEREMONIA DIRECTO DESDE EL PANEL
+    // F) CREAR NUEVA CEREMONIA
     function ejecutarAsientoNuevaCeremonia() {
       var nom = document.getElementById("crear-ev-nombre").value;
       var fec = document.getElementById("crear-ev-fecha").value;
@@ -307,18 +351,19 @@
       
       if (!nom.trim() || !fec.trim() || !lug.trim()) { alert("Por favor completa los tres datos de la ceremonia."); return; }
       
-      var datos = { target_sheet: "Ceremonias", nombre: nom, fecha: fec, lugar: lug };
-      avisarEstado("Indexando nueva ceremonia en el servidor del Norte...");
+      var datos = { target_sheet: "Ceremonias", nombre: nom.trim(), fecha: fec.trim(), lugar: lug.trim() };
+      avisarEstado("Indexando nueva ceremonia en el servidor...");
 
       fetch(WEB_APP_URL_NORTE, { method: "POST", mode: "no-cors", body: JSON.stringify(datos) })
       .then(function() {
-        alert("🔒 ¡Ceremonia indexada con éxito en tu Google Sheets!");
+        alert("🔒 ¡Ceremonia indexada con éxito en Google Sheets!");
         document.getElementById("crear-ev-nombre").value = "";
         document.getElementById("crear-ev-fecha").value = "";
         document.getElementById("crear-ev-lugar").value = "";
         cargarDatosDireccionNorte();
       });
     }
+
     // G) FUNCIONES DE EDICIÓN EN VIVO (MODAL)
     function abrirModalEdicion(index) {
       var item = globalRegistros[index];
@@ -364,7 +409,6 @@
         setTimeout(cargarDatosDireccionNorte, 1000);
       });
     }
-
     // H) LECTURA MAESTRA DE GOOGLE SHEETS
     function cargarDatosDireccionNorte() {
       var listaBox = document.getElementById("listado-rezadores-vivos");
@@ -386,7 +430,6 @@
           serverPassE = data.passE || "Norte2026";
           serverPassS = data.passS || "Fuego2026";
           
-          // 1. Cartelera de Convocatorias con Botón de Borrar Ceremonia
           if (contenedorCeremonias) {
             contenedorCeremonias.innerHTML = "";
             if (globalCeremonias.length === 0) {
@@ -408,22 +451,20 @@
             }
           }
 
-          // 2. Poblar desplegables de ceremonias (incluyendo el Modal de Edición)
-          if (comboCajaRezador && comboCajaSahuma && comboReporte) {
+          if (comboCajaRezador && comboCajaSahuma && comboReporte && comboEdit) {
             comboCajaRezador.innerHTML = "";
             comboCajaSahuma.innerHTML = "";
-            if (comboEdit) comboEdit.innerHTML = "";
+            comboEdit.innerHTML = "";
             comboReporte.innerHTML = "<option value=''>-- Selecciona un evento para generar lista --</option>";
             for (var j = 0; j < globalCeremonias.length; j++) {
               var nomEv = globalCeremonias[j].nombre;
               var optR = document.createElement("option"); optR.value = nomEv; optR.innerText = nomEv; comboCajaRezador.appendChild(optR);
               var optS = document.createElement("option"); optS.value = nomEv; optS.innerText = nomEv; comboCajaSahuma.appendChild(optS);
-              if (comboEdit) { var optE = document.createElement("option"); optE.value = nomEv; optE.innerText = nomEv; comboEdit.appendChild(optE); }
+              var optE = document.createElement("option"); optE.value = nomEv; optE.innerText = nomEv; comboEdit.appendChild(optE);
               var optP = document.createElement("option"); optP.value = nomEv; optP.innerText = nomEv; comboReporte.appendChild(optP);
             }
           }
           
-          // 3. Lista de Espera con Botones: Confirmar, Editar (✏️) y Borrar (🗑️)
           if (listaBox) {
             if (globalRegistros.length === 0) {
               listaBox.innerHTML = "<p style='font-size:12px; color:#7f8c8d;'>No hay voces registradas aún.</p>";
@@ -525,7 +566,7 @@
       window.location.href = prefijo + "?text=" + encodeURIComponent(txtConvocatoria);
     }
 
-    // L) DISPARADOR INDIVIDUAL DE CONFIRMACIÓN (Reemplaza {fecha}, {lugar} y {condicion})
+    // L) DISPARADOR INDIVIDUAL DE CONFIRMACIÓN
     function dispararConfirmacionWhatsApp(indexRezador) {
       var item = globalRegistros[indexRezador];
       if (!item || !item.w || item.w === "-") { alert("Número de WhatsApp inválido."); return; }
