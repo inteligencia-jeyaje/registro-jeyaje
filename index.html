@@ -146,7 +146,7 @@
     </div>
   </div>
     <!-- CARTEL GRANDE DE CONFIRMACIÓN EXITOSA -->
-  <div id="modal-exito-registro" class="modal-overlay">
+  <div id="modal-exito-registro" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 1000; justify-content: center; align-items: center; padding: 15px; box-sizing: border-box;">
     <div class="modal-box" style="border-top-color: #27ae60; text-align: center;">
       <div style="font-size: 40px; margin-bottom: 10px;">✅</div>
       <h3 style="color: #1e8449; margin: 0 0 10px;">¡Inscripción Recibida!</h3>
@@ -319,93 +319,50 @@
         cargarDatosDireccionNorte();
       });
     }
-    // G) LECTURA MAESTRA UNIFICADA DE GOOGLE SHEETS (Bucle c++ Asegurado de Fábrica)
-    function cargarDatosDireccionNorte() {
-      var listaBox = document.getElementById("listado-rezadores-vivos");
-      var comboCajaRezador = document.getElementById("select-ceremonia-dinamica");
-      var comboCajaSahuma = document.getElementById("select-ceremonia-sahumador");
-      var comboReporte = document.getElementById("select-reporte-evento");
-      var contenedorCeremonias = document.getElementById("bloque-ceremonias-vivas");
-      
-      if (listaBox) listaBox.innerHTML = "<p style='font-size:12px; color:#7f8c8d;'>Leyendo registros oficiales del Norte...</p>";
-      
-      fetch(WEB_APP_URL_NORTE)
-        .then(function(res) { return res.json(); })
-        .then(function(data) {
-          globalRegistros = data.registros || [];
-          globalCeremonias = data.ceremonias || []; 
-          pAsistente = data.plantillaAsistente || "";
-          pStaff = data.plantillaStaff || "";
-          serverPassE = data.passE || "Norte2026";
-          serverPassS = data.passS || "Fuego2026";
-          
-          if (contenedorCeremonias) {
-            contenedorCeremonias.innerHTML = "";
-            if (globalCeremonias.length === 0) {
-              contenedorCeremonias.innerHTML = "<p style='font-size:12px; color:#a0a5aa; text-align:center;'>No hay ceremonias activas en este ciclo.</p>";
-            } else {
-              // 🔒 Blindado carátcer por carácter con c++ para evitar bucles infinitos
-              for (var c = 0; c < globalCeremonias.length; c++) {
-                var ev = globalCeremonias[c];
-                var divC = document.createElement("div");
-                divC.className = "ceremonia-card-norte";
-                divC.innerHTML = "<b>🔥 Ceremonia:</b> " + ev.nombre + "<br>" +
-                                "<b>🗓️ Fecha:</b> " + ev.fecha + "<br>" +
-                                "<b>📍 Lugar:</b> " + ev.lugar + "<br>" +
-                                '<button class="wa-send-btn" style="background-color:#16a085; margin-top:6px;" onclick="dispararConvocatoriaCeremonia(' + c + ')">📢 Compartir Convocatoria General</button>';
-                contenedorCeremonias.appendChild(divC);
-              }
-            }
-          }
+    // G) FUNCIONES DE EDICIÓN EN VIVO (MODAL)
+    function abrirModalEdicion(index) {
+      var item = globalRegistros[index];
+      if (!item) return;
+      document.getElementById("edit-fila-num").value = item.fila;
+      document.getElementById("edit-nombre").value = item.n;
+      document.getElementById("edit-telefono").value = item.w;
+      document.getElementById("edit-ceremonia").value = item.evento;
+      document.getElementById("edit-categoria").value = item.cat;
+      document.getElementById("edit-sponsor").value = (item.sponsor === "-") ? "" : item.sponsor;
+      document.getElementById("modal-editar-registro").style.display = "flex";
+    }
 
-          if (comboCajaRezador && comboCajaSahuma && comboReporte) {
-            comboCajaRezador.innerHTML = "";
-            comboCajaSahuma.innerHTML = "";
-            comboReporte.innerHTML = "<option value=''>-- Selecciona un evento para generar lista --</option>";
-            for (var j = 0; j < globalCeremonias.length; j++) {
-              var optR = document.createElement("option"); optR.value = globalCeremonias[j].nombre; optR.innerText = globalCeremonias[j].nombre;
-              comboCajaRezador.appendChild(optR);
-              
-              var optS = document.createElement("option"); optS.value = globalCeremonias[j].nombre; optS.innerText = globalCeremonias[j].nombre;
-              comboCajaSahuma.appendChild(optS);
-              
-              var optP = document.createElement("option"); optP.value = globalCeremonias[j].nombre; optP.innerText = globalCeremonias[j].nombre;
-              comboReporte.appendChild(optP);
-            }
-          }
-          
-          if (listaBox) {
-            if (globalRegistros.length === 0) {
-              listaBox.innerHTML = "<p style='font-size:12px; color:#a0a5aa;'>No hay participantes registrados en esta fecha.</p>";
-              return;
-            }
-            listaBox.innerHTML = "";
-            for (var i = 0; i < globalRegistros.length; i++) {
-              var r = globalRegistros[i];
-              var div = document.createElement("div");
-              div.className = "rezador-row";
-              
-              var sponsorTxt = (r.sponsor && r.sponsor !== "-") ? " <br><b>🔀 Invitado por:</b> " + r.sponsor : "";
-              var colorBorde = (r.tipo === "Sahumador") ? "#7d3c98" : "#e74c3c";
-              div.style.borderLeftColor = colorBorde;
-              
-              // Inyección de botones limpia de comillas complejas cruzadas
-              div.innerHTML = "<b>👤 Nombre:</b> " + r.n + " (" + r.tipo + ")<br>" +
-                              "<b>📱 Teléfono:</b> " + r.w + "<br>" +
-                              "<b>✨ Condición:</b> " + r.cat + sponsorTxt + "<br>" +
-                              "<b>🔥 Ceremonia:</b> " + r.evento + "<br>" +
-                              '<div style="display:flex; gap:4px; margin-top:8px;">' +
-                                '<button class="wa-send-btn" style="margin-top:0; flex:1;" onclick="dispararWhatsAppNorteClonado(' + i + ', \'confirmar\')">📲 Confirmar</button>' +
-                                '<button class="wa-send-btn" style="margin-top:0; flex:1; background-color:#e67e22;" onclick="dispararWhatsAppNorteClonado(' + i + ', \'recordar\')">⏳ Recordar</button>' +
-                                '<button class="wa-send-btn" style="margin-top:0; width:45px; background-color:#c0392b;" onclick="ejecutarEliminacionFilaEnSheets(' + r.fila + ')">🗑️</button>' +
-                              '</div>';
-              listaBox.appendChild(div);
-            }
-          }
-          procesarListaTextoPlanoWhatsApp();
-        }).catch(function(err) {
-          if (listaBox) listaBox.innerHTML = "<p style='font-size:12px; color:#7f8c8d;'>Sincronización lista. Registra un evento en el Sheets.</p>";
-        });
+    function cerrarModalEdicion() {
+      document.getElementById("modal-editar-registro").style.display = "none";
+    }
+
+    function guardarCambiosEdicion() {
+      var fila = document.getElementById("edit-fila-num").value;
+      var nom = document.getElementById("edit-nombre").value.trim();
+      var tel = document.getElementById("edit-telefono").value.trim().replace(/[^0-9]/g, "");
+      var cer = document.getElementById("edit-ceremonia").value;
+      var cat = document.getElementById("edit-categoria").value;
+      var spo = document.getElementById("edit-sponsor").value.trim() || "-";
+
+      if (!nom || tel.length < 8) { alert("Nombre y teléfono válido son obligatorios."); return; }
+      cerrarModalEdicion();
+      avisarEstado("💾 Actualizando datos en Google Sheets...");
+
+      var datos = {
+        action: "editarFila",
+        filaTarget: fila,
+        n: nom,
+        w: tel,
+        evento: cer,
+        cat: cat,
+        e: spo
+      };
+
+      fetch(WEB_APP_URL_NORTE, { method: "POST", mode: "no-cors", body: JSON.stringify(datos) })
+      .then(function() {
+        avisarEstado("✅ ¡Registro actualizado correctamente!");
+        setTimeout(cargarDatosDireccionNorte, 1000);
+      });
     }
 
     // H) LECTURA MAESTRA DE GOOGLE SHEETS
