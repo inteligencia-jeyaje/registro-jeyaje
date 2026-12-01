@@ -129,6 +129,7 @@
           <label>Generar Lista de Asistencia de:</label>
           <select id="select-reporte-evento" onchange="procesarListaTextoPlanoWhatsApp()"></select>
           <button class="save-btn" style="background-color:#16a085; margin-top:2px; margin-bottom:15px;" onclick="copiarListaTextoPlanoMemoria()">📋 Copiar Lista de Asistencia (WhatsApp)</button>
+          <button class="save-btn" style="background-color:#8e44ad; margin-top:0; margin-bottom:15px;" onclick="ejecutarArchivadoEnHistorial()">📦 Cerrar Ceremonia y Archivar en Historial</button>
           <div id="out-lista-texto" class="reporte-output" style="display:none;"></div>
           <div id="listado-rezadores-vivos" style="margin-top:15px;"></div>
         </div>
@@ -199,7 +200,7 @@
   </div>
   <script>
     // PEGA AQUÍ TU URL DE GOOGLE APPS SCRIPT QUE TERMINA EN /exec
-    const WEB_APP_URL_NORTE = "https://script.google.com/macros/s/AKfycbxa9Gi9C65-u-R6KB7FQ7f00XfiHL4HwAhDOHXeqdXkb6K2IHlSnJ-Iaxw_nM_peQU5ww/exec";    
+    const WEB_APP_URL_NORTE = "https://script.google.com/macros/s/AKfycby6cENOMnKgVVTEJVsu5AOatZLaa-zKyQVIHtzekUVHZdxArsDyD8mvkTQsCx-QJnFL1g/exec";    
     var globalRegistros = [];
     var globalCeremonias = [];
     var pAsistente = "";
@@ -467,7 +468,7 @@
           
           if (listaBox) {
             if (globalRegistros.length === 0) {
-              listaBox.innerHTML = "<p style='font-size:12px; color:#7f8c8d;'>No hay voces registradas aún.</p>";
+              listaBox.innerHTML = "<p style='font-size:12px; color:#7f8c8d;'>No hay rezadores registrados aún.</p>";
               return;
             }
             listaBox.innerHTML = "";
@@ -550,6 +551,27 @@
       avisarEstado("Eliminando ceremonia...");
       fetch(WEB_APP_URL_NORTE, { method: "POST", mode: "no-cors", body: JSON.stringify({ action: "borrarCeremonia", filaTarget: numeroFila }) })
       .then(function() { setTimeout(cargarDatosDireccionNorte, 1000); });
+    }
+    // ARCHIVAR CEREMONIA TERMINADA EN HISTORIAL
+    function ejecutarArchivadoEnHistorial() {
+      var evSeleccionado = document.getElementById("select-reporte-evento").value;
+      if (!evSeleccionado) {
+        alert("⚠️ Primero selecciona en el desplegable de arriba la ceremonia que deseas cerrar y archivar.");
+        return;
+      }
+      if (!confirm("📦 ¿Confirmas que la ceremonia '" + evSeleccionado + "' ya concluyó?\n\nSus inscritos pasarán a la pestaña Historial para las estadísticas y se limpiarán de la lista activa.")) {
+        return;
+      }
+      avisarEstado("📦 Archivando registros en el Historial...");
+      fetch(WEB_APP_URL_NORTE, {
+        method: "POST",
+        mode: "no-cors",
+        body: JSON.stringify({ action: "archivarCeremonia", eventoTarget: evSeleccionado })
+      })
+      .then(function() {
+        alert("✅ ¡Ceremonia archivada con éxito! Los registros ya están en el Historial y la lista activa quedó limpia.");
+        cargarDatosDireccionNorte();
+      });
     }
 
     // K) DISPARADOR CONVOCATORIA GENERAL
