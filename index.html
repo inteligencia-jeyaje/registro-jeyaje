@@ -119,6 +119,7 @@
         <button class="tab-btn active" id="btn-p-lista" onclick="cambiarPestañaAdmin('lista')">👥 Lista Espera</button>
         <button class="tab-btn" id="btn-p-crear" onclick="cambiarPestañaAdmin('crear')">➕ Crear Evento</button>
         <button class="tab-btn" id="btn-p-convoc" onclick="cambiarPestañaAdmin('convoc')">📢 Convocatorias</button>
+        <button class="tab-btn" id="btn-p-stats" onclick="cambiarPestañaAdmin('stats')">📊 Estadísticas</button>
       </div>
 
       <!-- SUBPESTAÑA A: LISTA DE ESPERA -->
@@ -127,6 +128,7 @@
           <div class="titulo-card">Asistentes en Lista de Espera</div>
           <button class="save-btn" style="background-color:#2c3e50; margin-bottom:15px; margin-top:0;" onclick="cargarDatosDireccionNorte()">🔄 Sincronizar Base de Datos</button>
           <label>Generar Lista de Asistencia de:</label>
+                 renderizarEstadisticasNorte(data.dashSahumadores || [], data.dashMeses || [], data.dashTemplos || []);
           <select id="select-reporte-evento" onchange="procesarListaTextoPlanoWhatsApp()"></select>
           <button class="save-btn" style="background-color:#16a085; margin-top:2px; margin-bottom:15px;" onclick="copiarListaTextoPlanoMemoria()">📋 Copiar Lista de Asistencia (WhatsApp)</button>
           <button class="save-btn" style="background-color:#8e44ad; margin-top:0; margin-bottom:15px;" onclick="ejecutarArchivadoEnHistorial()">📦 Cerrar Ceremonia y Archivar en Historial</button>
@@ -154,6 +156,24 @@
         <div class="card-norte" style="border-left: 5px solid #16a085;">
           <div class="titulo-card" style="color:#16a085; border-bottom-color:#16a085;">📢 Convocatorias Generales Dinámicas</div>
           <div id="bloque-ceremonias-vivas"></div>
+        </div>
+      </div>
+
+      <!-- SUBPESTAÑA D: ESTADÍSTICAS Y DASHBOARD EN VIVO -->
+      <div id="panel-admin-stats" class="panel-contenido">
+        <div class="card-norte" style="border-left: 5px solid #8e44ad;">
+          <div class="titulo-card" style="color:#8e44ad; border-bottom-color:#8e44ad;">🏆 Sahumadores (Servicios Planetarios)</div>
+          <div id="stat-box-sahumadores" style="font-size:13px;"></div>
+        </div>
+
+        <div class="card-norte" style="border-left: 5px solid #2980b9;">
+          <div class="titulo-card" style="color:#2980b9; border-bottom-color:#2980b9;">📊 Asistencia Mensual y Gráfico Anual</div>
+          <div id="stat-box-meses" style="font-size:12px;"></div>
+        </div>
+
+        <div class="card-norte" style="border-left: 5px solid #16a085;">
+          <div class="titulo-card" style="color:#16a085; border-bottom-color:#16a085;">🏛️ Participantes por Templo / Lugar</div>
+          <div id="stat-box-templos" style="font-size:13px;"></div>
         </div>
       </div>
     </div>
@@ -200,7 +220,7 @@
   </div>
   <script>
     // PEGA AQUÍ TU URL DE GOOGLE APPS SCRIPT QUE TERMINA EN /exec
-    const WEB_APP_URL_NORTE = "https://script.google.com/macros/s/AKfycby6cENOMnKgVVTEJVsu5AOatZLaa-zKyQVIHtzekUVHZdxArsDyD8mvkTQsCx-QJnFL1g/exec";    
+    const WEB_APP_URL_NORTE = "https://script.google.com/macros/s/AKfycbx9N0jACeWpTd5MWjQy_oPLpqFSuFZu7icsGAKCOFmHDMiqwAGzlY87Vd_HqFWqO1xixg/exec";    
     var globalRegistros = [];
     var globalCeremonias = [];
     var pAsistente = "";
@@ -451,6 +471,67 @@
               }
             }
           }
+          
+    // DIBUJAR ESTADÍSTICAS Y GRÁFICO DE BARRAS EN LA APP
+    function renderizarEstadisticasNorte(sahumadores, meses, templos) {
+      var boxS = document.getElementById("stat-box-sahumadores");
+      var boxM = document.getElementById("stat-box-meses");
+      var boxT = document.getElementById("stat-box-templos");
+      if (!boxS || !boxM || !boxT) return;
+
+      // 1. Ranking Sahumadores
+      if (sahumadores.length === 0) {
+        boxS.innerHTML = "<p style='color:#7f8c8d;'>Sin registros en el historial aún.</p>";
+      } else {
+        var htmlS = "<table style='width:100%; border-collapse:collapse;'>";
+        for (var i = 0; i < sahumadores.length; i++) {
+          htmlS += "<tr style='border-bottom:1px solid #eee;'>" +
+                   "<td style='padding:6px 2px;'><b>" + (i + 1) + ".</b> " + sahumadores[i].nombre + "</td>" +
+                   "<td style='padding:6px 2px; text-align:right; font-weight:bold; color:#8e44ad;'>" + sahumadores[i].total + " serv.</td></tr>";
+        }
+        boxS.innerHTML = htmlS + "</table>";
+      }
+
+      // 2. Gráfico de Barras Mensual + Menor Asistencia
+      if (meses.length === 0) {
+        boxM.innerHTML = "<p style='color:#7f8c8d;'>Sin datos mensuales aún.</p>";
+      } else {
+        var maxVal = 1;
+        for (var m = 0; m < meses.length; m++) { if (meses[m].total > maxVal) maxVal = meses[m].total; }
+        
+        var htmlM = "";
+        for (var j = 0; j < meses.length; j++) {
+          var item = meses[j];
+          var anchoPct = Math.round((item.total / maxVal) * 100);
+          var esMenor = item.estado.indexOf("MENOR") !== -1;
+          var colorBarra = esMenor ? "#e74c3c" : "#2980b9";
+          var alertaTxt = esMenor ? " <span style='color:#c0392b; font-weight:bold;'>🔻 Menor</span>" : "";
+          
+          htmlM += "<div style='margin-bottom:8px;'>" +
+                   "<div style='display:flex; justify-content:space-between; margin-bottom:2px;'>" +
+                     "<span><b>" + item.mes + "</b>" + alertaTxt + "</span>" +
+                     "<span><b>" + item.total + "</b></span>" +
+                   "</div>" +
+                   "<div style='width:100%; background:#ecf0f1; border-radius:4px; height:10px; overflow:hidden;'>" +
+                     "<div style='width:" + anchoPct + "%; background:" + colorBarra + "; height:100%;'></div>" +
+                   "</div></div>";
+        }
+        boxM.innerHTML = htmlM;
+      }
+
+      // 3. Participantes por Templo
+      if (templos.length === 0) {
+        boxT.innerHTML = "<p style='color:#7f8c8d;'>Sin registros por templo aún.</p>";
+      } else {
+        var htmlT = "<table style='width:100%; border-collapse:collapse;'>";
+        for (var t = 0; t < templos.length; t++) {
+          htmlT += "<tr style='border-bottom:1px solid #eee;'>" +
+                   "<td style='padding:6px 2px;'>🏛️ " + templos[t].templo + "</td>" +
+                   "<td style='padding:6px 2px; text-align:right; font-weight:bold; color:#16a085;'>" + templos[t].total + " pers.</td></tr>";
+        }
+        boxT.innerHTML = htmlT + "</table>";
+      }
+    }
 
           if (comboCajaRezador && comboCajaSahuma && comboReporte && comboEdit) {
             comboCajaRezador.innerHTML = "";
