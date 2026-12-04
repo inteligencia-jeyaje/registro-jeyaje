@@ -449,6 +449,7 @@
           pStaff = data.plantillaStaff || "";
           serverPassE = data.passE || "Norte2026";
           serverPassS = data.passS || "Fuego2026";
+          renderizarEstadisticasNorte(data.dashSahumadores || [], data.dashMeses || [], data.dashTemplos || []);
           
           if (contenedorCeremonias) {
             contenedorCeremonias.innerHTML = "";
@@ -511,7 +512,7 @@
               listaBox.appendChild(div);
             }
           }
-          renderizarEstadisticasNorte(data.dashSahumadores || [], data.dashMeses || [], data.dashTemplos || []);
+          
           procesarListaTextoPlanoWhatsApp();
         }).catch(function(err) {
           if (listaBox) listaBox.innerHTML = "<p style='font-size:12px; color:#c0392b;'>Error de sincronización. Verifica la URL del Script.</p>";
