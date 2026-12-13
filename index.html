@@ -173,6 +173,30 @@
         <div class="card-norte" style="border-left: 5px solid #16a085;">
           <div class="titulo-card" style="color:#16a085; border-bottom-color:#16a085;">🏛️ Participantes por Templo / Lugar</div>
           <div id="stat-box-templos" style="font-size:13px;"></div>
+                  <div class="card-norte" style="border-left: 5px solid #e67e22;">
+          <div class="titulo-card" style="color:#d35400; border-bottom-color:#e67e22;">👥 Comunidad vs. Invitados Nuevos</div>
+          <div id="stat-box-proporcion" style="font-size:13px;"></div>
+        </div>
+
+        <div class="card-norte" style="border-left: 5px solid #7d3c98;">
+          <div class="titulo-card" style="color:#7d3c98; border-bottom-color:#7d3c98;">🔥 Sahumadores: Tribu vs. Independientes</div>
+          <div id="stat-box-sahum-tipo" style="font-size:13px;"></div>
+        </div>
+
+        <div class="card-norte" style="border-left: 5px solid #c0392b;">
+          <div class="titulo-card" style="color:#c0392b; border-bottom-color:#c0392b;">🌉 Ranking de "Puentes" (Invitan más)</div>
+          <div id="stat-box-puentes" style="font-size:13px;"></div>
+        </div>
+
+        <div class="card-norte" style="border-left: 5px solid #27ae60;">
+          <div class="titulo-card" style="color:#1e8449; border-bottom-color:#27ae60;">🌎 Participación por País</div>
+          <div id="stat-box-paises" style="font-size:13px;"></div>
+        </div>
+
+        <div class="card-norte" style="border-left: 5px solid #2c3e50;">
+          <div class="titulo-card" style="color:#2c3e50; border-bottom-color:#2c3e50;">📈 Promedio por Tipo y Anticipación</div>
+          <div id="stat-box-promedios" style="font-size:13px;"></div>
+        </div>
         </div>
       </div>
     </div>
@@ -219,7 +243,7 @@
   </div>
   <script>
     // PEGA AQUÍ TU URL DE GOOGLE APPS SCRIPT QUE TERMINA EN /exec
-    const WEB_APP_URL_NORTE = "https://script.google.com/macros/s/AKfycbw7Xmxwvuf6KNtJvnKVV9GJatgXVnR-4xYaNH12RRcbJm70tKowkYWTc0LJR4fP-mXzFA/exec";    
+    const WEB_APP_URL_NORTE = "https://script.google.com/macros/s/AKfycbw-ofONMVkXXLOOXGvH4Tvhu1Nn19RAjGiYvBwb5-dWvftSEf3M4ewY59sx3yJMyCK_/exec";    
     var globalRegistros = [];
     var globalCeremonias = [];
     var pAsistente = "";
@@ -450,7 +474,8 @@
           serverPassE = data.passE || "Norte2026";
           serverPassS = data.passS || "Fuego2026";
           renderizarEstadisticasNorte(data.dashSahumadores || [], data.dashMeses || [], data.dashTemplos || []);
-          
+          renderizarEstadisticasExtra(data.statsExtra || null);
+
           if (contenedorCeremonias) {
             contenedorCeremonias.innerHTML = "";
             if (globalCeremonias.length === 0) {
@@ -578,6 +603,88 @@
         }
         boxT.innerHTML = htmlT + "</table>";
       }
+    }
+
+    // DIBUJAR LOS 6 INDICADORES AVANZADOS EN LA PESTAÑA ESTADÍSTICAS
+    function renderizarEstadisticasExtra(extra) {
+      var boxProp = document.getElementById("stat-box-proporcion");
+      var boxSahT = document.getElementById("stat-box-sahum-tipo");
+      var boxPue = document.getElementById("stat-box-puentes");
+      var boxPai = document.getElementById("stat-box-paises");
+      var boxPro = document.getElementById("stat-box-promedios");
+      if (!boxProp || !extra) return;
+
+      // 1. Comunidad vs. Invitados Nuevos
+      var totAsist = (extra.comunidad || 0) + (extra.invitados || 0);
+      var pctCom = totAsist > 0 ? Math.round((extra.comunidad / totAsist) * 100) : 0;
+      var pctInv = totAsist > 0 ? (100 - pctCom) : 0;
+      boxProp.innerHTML =
+        "<div style='display:flex; justify-content:space-between; margin-bottom:4px;'>" +
+          "<span>Comunidad: <b>" + extra.comunidad + "</b> (" + pctCom + "%)</span>" +
+          "<span>Invitados: <b>" + extra.invitados + "</b> (" + pctInv + "%)</span>" +
+        "</div>" +
+        "<div style='display:flex; width:100%; height:12px; border-radius:6px; overflow:hidden; background:#ecf0f1;'>" +
+          "<div style='width:" + pctCom + "%; background:#e67e22;'></div>" +
+          "<div style='width:" + pctInv + "%; background:#f7dc6f;'></div>" +
+        "</div>";
+
+      // 2. Sahumadores: Tribu vs. Independientes (Pájaro Solitario)
+      var totSah = (extra.sahumadoresTribu || 0) + (extra.sahumadoresIndep || 0);
+      var pctTribu = totSah > 0 ? Math.round((extra.sahumadoresTribu / totSah) * 100) : 0;
+      var pctIndep = totSah > 0 ? (100 - pctTribu) : 0;
+      boxSahT.innerHTML =
+        "<div style='display:flex; justify-content:space-between; margin-bottom:4px;'>" +
+          "<span>De Tribu: <b>" + extra.sahumadoresTribu + "</b> (" + pctTribu + "%)</span>" +
+          "<span>Indep. / Solitario: <b>" + extra.sahumadoresIndep + "</b> (" + pctIndep + "%)</span>" +
+        "</div>" +
+        "<div style='display:flex; width:100%; height:12px; border-radius:6px; overflow:hidden; background:#ecf0f1;'>" +
+          "<div style='width:" + pctTribu + "%; background:#7d3c98;'></div>" +
+          "<div style='width:" + pctIndep + "%; background:#d2b4de;'></div>" +
+        "</div>";
+
+      // 3. Ranking de Puentes
+      var puentes = extra.puentes || [];
+      if (puentes.length === 0) {
+        boxPue.innerHTML = "<p style='color:#7f8c8d;'>Sin registros de invitados referidos aún.</p>";
+      } else {
+        var hPue = "<table style='width:100%; border-collapse:collapse;'>";
+        puentes.forEach(function(item, idx) {
+          hPue += "<tr style='border-bottom:1px solid #eee;'>" +
+                  "<td style='padding:5px 2px;'><b>" + (idx + 1) + ".</b> " + item.nombre + "</td>" +
+                  "<td style='padding:5px 2px; text-align:right; font-weight:bold; color:#c0392b;'>" + item.total + " inv.</td></tr>";
+        });
+        boxPue.innerHTML = hPue + "</table>";
+      }
+
+      // 4. Participación por País
+      var paises = extra.paises || [];
+      if (paises.length === 0) {
+        boxPai.innerHTML = "<p style='color:#7f8c8d;'>Sin teléfonos válidos en el historial.</p>";
+      } else {
+        var hPai = "<table style='width:100%; border-collapse:collapse;'>";
+        paises.forEach(function(item) {
+          hPai += "<tr style='border-bottom:1px solid #eee;'>" +
+                  "<td style='padding:5px 2px;'>" + item.pais + "</td>" +
+                  "<td style='padding:5px 2px; text-align:right; font-weight:bold; color:#1e8449;'>" + item.total + " reg.</td></tr>";
+        });
+        boxPai.innerHTML = hPai + "</table>";
+      }
+
+      // 5 y 6. Promedio por Tipo de Ceremonia + Días de Anticipación
+      var proms = extra.promediosTipo || [];
+      var hPro = "<table style='width:100%; border-collapse:collapse; margin-bottom:8px;'>";
+      proms.forEach(function(item) {
+        hPro += "<tr style='border-bottom:1px solid #eee;'>" +
+                "<td style='padding:5px 2px;'>" + item.tipo + " (" + item.eventos + " ev.)</td>" +
+                "<td style='padding:5px 2px; text-align:right; font-weight:bold; color:#2c3e50;'>" + item.promedio + " prom.</td></tr>";
+      });
+      hPro += "</table>";
+      if (extra.anticipacionPromedio !== null) {
+        hPro += "<div style='background:#f4f6f7; padding:8px; border-radius:6px; text-align:center;'>" +
+                "⏱️ Anticipación promedio de registro: <b>" + extra.anticipacionPromedio + " días antes</b><br>" +
+                "<span style='font-size:11px; color:#7f8c8d;'>(Calculado sobre " + extra.anticipacionMuestras + " registros)</span></div>";
+      }
+      boxPro.innerHTML = hPro;
     }
 
     // I) GENERAR LISTA DE ASISTENCIA EN TEXTO PLANO
