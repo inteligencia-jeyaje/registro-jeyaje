@@ -243,7 +243,7 @@
   </div>
   <script>
     // PEGA AQUÍ TU URL DE GOOGLE APPS SCRIPT QUE TERMINA EN /exec
-    const WEB_APP_URL_NORTE = "https://script.google.com/macros/s/AKfycbwr6ZSseH2UdQ_zFV2uiUjKiuEwZtJuJ0vdwoev_LRed2sADw-PygPZd64yURMehCSklQ/exec";    
+    const WEB_APP_URL_NORTE = "https://script.google.com/macros/s/AKfycbydoqTa_usmIQ2ewfB26Gtu3zO3huVoChdm6AmPqJXsaUmy71N3ZUBHEe8icwiKp6UeQQ/exec";    
     var globalRegistros = [];
     var globalCeremonias = [];
     var pAsistente = "";
@@ -523,18 +523,26 @@
               div.className = "rezador-row";
               
               var sponsorTxt = (r.sponsor && r.sponsor !== "-") ? " <br><b>🔀 Invitado por:</b> " + r.sponsor : "";
+              var yaConfirmado = (r.estado === "CONFIRMADO");
               div.style.borderLeftColor = (r.tipo === "Sahumador") ? "#7d3c98" : "#e74c3c";
+              if (yaConfirmado) {
+                div.style.backgroundColor = "#eafaf1";
+              }
               
-              div.innerHTML = "<b>👤 Nombre:</b> " + r.n + " (" + r.tipo + ")<br>" +
+              var btnConfTexto = yaConfirmado ? "✅ Confirmado" : "📲 Confirmar";
+              var btnConfColor = yaConfirmado ? "#27ae60" : "#0288d1";
+              
+              div.innerHTML = "<b>👤 Nombre:</b> " + r.n + " (" + r.tipo + ") " + (yaConfirmado ? "<span style='color:#1e8449; font-weight:bold;'>[✅ CONFIRMADO]</span>" : "") + "<br>" +
                               "<b>📱 Teléfono:</b> " + r.w + "<br>" +
                               "<b>✨ Condición:</b> " + r.cat + sponsorTxt + "<br>" +
                               "<b>🔥 Ceremonia:</b> " + r.evento + "<br>" +
                               '<div style="display:flex; gap:5px; margin-top:8px;">' +
-                                '<button class="wa-send-btn" style="margin-top:0; flex:1;" onclick="dispararConfirmacionWhatsApp(' + i + ')">📲 Confirmar</button>' +
+                                '<button class="wa-send-btn" style="margin-top:0; flex:1; background-color:' + btnConfColor + ';" onclick="dispararConfirmacionWhatsApp(' + i + ')">' + btnConfTexto + '</button>' +
                                 '<button class="wa-send-btn" style="margin-top:0; width:45px; background-color:#f39c12;" onclick="abrirModalEdicion(' + i + ')">✏️</button>' +
                                 '<button class="wa-send-btn" style="margin-top:0; width:45px; background-color:#c0392b;" onclick="ejecutarEliminacionFilaEnSheets(' + r.fila + ')">🗑️</button>' +
                               '</div>';
               listaBox.appendChild(div);
+
             }
           }
           
@@ -768,8 +776,8 @@
     function dispararConvocatoriaCeremonia(indexCeremonia) {
       var ev = globalCeremonias[indexCeremonia];
       if (!ev) return;
-      var txtConvocatoria = "✨ *CONVOCATORIA TRIBAL - TRIBU JEYAJÉ ARCO IRIS* ✨\n\n" +
-                              "Hermanos, nos encontramos para unificar el rezo en el próximo altar del Aire:\n" +
+      var txtConvocatoria = "✨ *CONVOCATORIA - TRIBU JEYAJÉ ARCO IRIS* ✨\n\n" +
+                              "Hermanos, nos encontramos para unificar el rezo en el próximo Círculo:\n" +
                               "🔥 *Ceremonia:* " + ev.nombre + "\n" +
                               "🗓️ *Fecha y Hora:* " + ev.fecha + "\n" +
                               "📍 *Lugar:* " + ev.lugar + "\n\n" +
@@ -807,6 +815,14 @@
       
       var numeroLimpio = item.w.toString().replace(/[^0-9]/g, "");
       var prefijo = "https:" + "//" + "wa.me" + "/";
+
+    // Guardar estado CONFIRMADO en Google Sheets en segundo plano
+      item.estado = "CONFIRMADO";
+      fetch(WEB_APP_URL_NORTE, {
+        method: "POST",
+        mode: "no-cors",
+        body: JSON.stringify({ action: "marcarConfirmado", filaTarget: item.fila })
+      });
       window.location.href = prefijo + numeroLimpio + "?text=" + encodeURIComponent(textFinal);
     }
 
