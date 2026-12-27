@@ -56,10 +56,11 @@
       <p style="font-size:12px; color:#7f8c8d; text-align:center; margin-top:-4px;">Registra tu asistencia para elevar el rezo en la Tribu.</p>
       <div class="card-norte">
         <div class="titulo-card">👤 Ficha de Identidad</div>
+        <label>Número de WhatsApp:</label>
+        <input type="text" id="telefono" placeholder="Ej. 59170000000 (Incluir código de país)" oninput="autocompletarPorWhatsApp('asistente')">
+        <div id="aviso-padron-asistente" style="font-size:11px; color:#1e8449; font-weight:bold; margin:2px 0 8px 0; display:none;"></div>
         <label>Nombre Completo:</label>
         <input type="text" id="nombreRezador" placeholder="Ej. Juan Carlos Flores">
-        <label>Número de WhatsApp:</label>
-        <input type="text" id="telefono" placeholder="Ej. 59170000000 (Incluir código de país)">
       </div>
       <div class="card-norte">
         <div class="titulo-card">🔥 Templo y Ceremonia</div>
@@ -77,6 +78,7 @@
       </div>
       <button class="save-btn" onclick="ejecutarTransmisionPublicaNorte('Rezadores')">Enviar Mi Inscripción 🪪</button>
     </div>
+
     <!-- SECCIÓN PÚBLICA 2: SAHUMADORES -->
     <div id="panel-pub-sahumar" class="panel-contenido">
       <h3 style="color: #7d3c98;">Registro de Portadores de Fuego</h3>
@@ -90,10 +92,11 @@
       <div id="formulario-oculto-sahumador" style="display: none;">
         <div class="card-norte" style="border-color: #bb8fce;">
           <div class="titulo-card" style="color: #7d3c98; border-bottom-color: #bb8fce;">👤 Identidad del (la) Sahumador(a)</div>
+          <label>Número de WhatsApp:</label>
+          <input type="text" id="telefonoSahumador" placeholder="Ej. 59170000000 (Incluir código de país)" oninput="autocompletarPorWhatsApp('sahumador')">
+          <div id="aviso-padron-sahumador" style="font-size:11px; color:#1e8449; font-weight:bold; margin:2px 0 8px 0; display:none;"></div>
           <label>Nombre Completo:</label>
           <input type="text" id="nombreSahumador" placeholder="Ej. Ana María Claros">
-          <label>Número de WhatsApp:</label>
-          <input type="text" id="telefonoSahumador" placeholder="Ej. 59170000000 (Incluir código de país)">
         </div>
         <div class="card-norte" style="border-color: #bb8fce;">
           <div class="titulo-card" style="color: #7d3c98; border-bottom-color: #bb8fce;">🔥 Intención del Servicio</div>
@@ -122,6 +125,8 @@
         <button class="tab-btn" id="btn-p-stats" onclick="cambiarPestañaAdmin('stats')">📊 Estadísticas</button>
       </div>
 
+      <!-- SUBPESTAÑA A: LISTA DE ESPERA -->
+      <div id="panel-admin-lista" class="panel-contenido active">
       <!-- SUBPESTAÑA A: LISTA DE ESPERA -->
       <div id="panel-admin-lista" class="panel-contenido active">
         <div class="card-norte">
@@ -158,8 +163,16 @@
         </div>
       </div>
 
-      <!-- SUBPESTAÑA D: ESTADÍSTICAS Y DASHBOARD EN VIVO -->
+      <!-- SUBPESTAÑA D: ESTADÍSTICAS, AÑOS Y DIRECTORIO -->
       <div id="panel-admin-stats" class="panel-contenido">
+        <div class="card-norte" style="border-left: 5px solid #34495e; background:#f8f9f9;">
+          <label style="margin-top:0;">📅 Seleccionar Ciclo / Año a Consultar:</label>
+          <select id="select-anio-stats" onchange="cambiarAnioEstadisticas()" style="margin-bottom:0; font-weight:bold;">
+            <option value="actual">Año en Curso (2027)</option>
+            <option value="2026">Ciclo Histórico 2026</option>
+          </select>
+        </div>
+
         <div class="card-norte" style="border-left: 5px solid #8e44ad;">
           <div class="titulo-card" style="color:#8e44ad; border-bottom-color:#8e44ad;">🏆 Sahumadores (Servicios Planetarios)</div>
           <div id="stat-box-sahumadores" style="font-size:13px;"></div>
@@ -173,7 +186,9 @@
         <div class="card-norte" style="border-left: 5px solid #16a085;">
           <div class="titulo-card" style="color:#16a085; border-bottom-color:#16a085;">🏛️ Participantes por Templo / Lugar</div>
           <div id="stat-box-templos" style="font-size:13px;"></div>
-                  <div class="card-norte" style="border-left: 5px solid #e67e22;">
+        </div>
+
+        <div class="card-norte" style="border-left: 5px solid #e67e22;">
           <div class="titulo-card" style="color:#d35400; border-bottom-color:#e67e22;">👥 Comunidad vs. Invitados Nuevos</div>
           <div id="stat-box-proporcion" style="font-size:13px;"></div>
         </div>
@@ -197,6 +212,13 @@
           <div class="titulo-card" style="color:#2c3e50; border-bottom-color:#2c3e50;">📈 Promedio por Tipo y Anticipación</div>
           <div id="stat-box-promedios" style="font-size:13px;"></div>
         </div>
+
+        <div class="card-norte" style="border-left: 5px solid #16a085;">
+          <div class="titulo-card" style="color:#16a085; border-bottom-color:#16a085;">📇 Directorio General con Teléfonos</div>
+          <p style="font-size:12px; color:#7f8c8d; margin-top:0;">Genera la lista única del ciclo seleccionado dividida por condición con su móvil.</p>
+          <button class="save-btn" style="background-color:#2c3e50; margin-top:0;" onclick="generarDirectorioWhatsApp()">📱 Generar Listado Dividido</button>
+          <button class="save-btn" style="background-color:#16a085; margin-top:6px;" onclick="copiarDirectorioWhatsApp()">📋 Copiar Directorio (WhatsApp)</button>
+          <div id="out-directorio-texto" class="reporte-output" style="display:none;"></div>
         </div>
       </div>
     </div>
@@ -242,14 +264,15 @@
     </div>
   </div>
   <script>
-    // PEGA AQUÍ TU URL DE GOOGLE APPS SCRIPT QUE TERMINA EN /exec
-    const WEB_APP_URL_NORTE = "https://script.google.com/macros/s/AKfycbydoqTa_usmIQ2ewfB26Gtu3zO3huVoChdm6AmPqJXsaUmy71N3ZUBHEe8icwiKp6UeQQ/exec";    
+    const WEB_APP_URL_NORTE = "https://script.google.com/macros/s/AKfycbwN-aZg2AWH1TXWXkl1NYaar2E0C1B5asA02PB6lGoXnjh7vfd-f8nSaybw3wILhZ6xjA/exec";    
     var globalRegistros = [];
     var globalCeremonias = [];
+    var globalDirectorio = [];
+    var globalPadron = {};
     var pAsistente = "";
     var pStaff = "";
-    var serverPassE = "";
-    var serverPassS = "";
+    var serverPassE = "nOrtE";
+    var serverPassS = "CirculO";
 
     function avisarEstado(txt) {
       var box = document.getElementById("status-box");
@@ -353,9 +376,11 @@
         if (modo === "Rezadores") {
           document.getElementById("nombreRezador").value = ""; document.getElementById("telefono").value = "";
           document.getElementById("invitadoPorPersona").value = "";
+          document.getElementById("aviso-padron-asistente").style.display = "none";
         } else {
           document.getElementById("nombreSahumador").value = ""; document.getElementById("telefonoSahumador").value = "";
           document.getElementById("claveValidarSahumador").value = "";
+          document.getElementById("aviso-padron-sahumador").style.display = "none";
           document.getElementById("bloque-autenticacion-sahumador").style.display = "block";
           document.getElementById("formulario-oculto-sahumador").style.display = "none";
         }
@@ -453,26 +478,32 @@
         setTimeout(cargarDatosDireccionNorte, 1000);
       });
     }
-    // H) LECTURA MAESTRA DE GOOGLE SHEETS
-    function cargarDatosDireccionNorte() {
+        // H) LECTURA MAESTRA DE GOOGLE SHEETS (SOPORTA SELECTOR DE AÑO)
+    function cargarDatosDireccionNorte(anioParam) {
+      var anioConsulta = anioParam || "actual";
+      var urlFinal = WEB_APP_URL_NORTE + "?anio=" + encodeURIComponent(anioConsulta);
+
       var listaBox = document.getElementById("listado-rezadores-vivos");
       var comboCajaRezador = document.getElementById("select-ceremonia-dinamica");
       var comboCajaSahuma = document.getElementById("select-ceremonia-sahumador");
       var comboEdit = document.getElementById("edit-ceremonia");
       var comboReporte = document.getElementById("select-reporte-evento");
       var contenedorCeremonias = document.getElementById("bloque-ceremonias-vivas");
-      
+
       if (listaBox) listaBox.innerHTML = "<p style='font-size:12px; color:#7f8c8d;'>Leyendo registros oficiales del Norte...</p>";
-      
-      fetch(WEB_APP_URL_NORTE)
+
+      fetch(urlFinal)
         .then(function(res) { return res.json(); })
         .then(function(data) {
           globalRegistros = data.registros || [];
-          globalCeremonias = data.ceremonias || []; 
+          globalCeremonias = data.ceremonias || [];
+          globalPadron = data.padronDict || {};
           pAsistente = data.plantillaAsistente || "";
           pStaff = data.plantillaStaff || "";
-          serverPassE = data.passE || "Norte2026";
-          serverPassS = data.passS || "Fuego2026";
+          serverPassE = data.passE || "nOrtE";
+          serverPassS = data.passS || "CirculO";
+
+          actualizarSelectorAnios(data.aniosDisponibles || [], data.anioActivo || "actual");
           renderizarEstadisticasNorte(data.dashSahumadores || [], data.dashMeses || [], data.dashTemplos || []);
           renderizarEstadisticasExtra(data.statsExtra || null);
 
@@ -486,17 +517,17 @@
                 var divC = document.createElement("div");
                 divC.className = "ceremonia-card-norte";
                 divC.innerHTML = "<b>🔥 Altar:</b> " + ev.nombre + "<br>" +
-                                "<b>🗓️ Fecha:</b> " + ev.fecha + "<br>" +
-                                "<b>📍 Lugar:</b> " + ev.lugar + "<br>" +
-                                '<div style="display:flex; gap:6px; margin-top:8px;">' +
-                                  '<button class="wa-send-btn" style="background-color:#16a085; margin-top:0; flex:1;" onclick="dispararConvocatoriaCeremonia(' + c + ')">📢 Compartir Convocatoria</button>' +
-                                  '<button class="wa-send-btn" style="background-color:#c0392b; margin-top:0; width:45px;" onclick="ejecutarEliminacionCeremonia(' + ev.fila + ')">🗑️</button>' +
-                                '</div>';
+                                 "<b>🗓️ Fecha:</b> " + ev.fecha + "<br>" +
+                                 "<b>📍 Lugar:</b> " + ev.lugar + "<br>" +
+                                 '<div style="display:flex; gap:6px; margin-top:8px;">' +
+                                   '<button class="wa-send-btn" style="background-color:#16a085; margin-top:0; flex:1;" onclick="dispararConvocatoriaCeremonia(' + c + ')">📢 Compartir Convocatoria</button>' +
+                                   '<button class="wa-send-btn" style="background-color:#c0392b; margin-top:0; width:45px;" onclick="ejecutarEliminacionCeremonia(' + ev.fila + ')">🗑️</button>' +
+                                 '</div>';
                 contenedorCeremonias.appendChild(divC);
               }
             }
           }
-        
+
           if (comboCajaRezador && comboCajaSahuma && comboReporte && comboEdit) {
             comboCajaRezador.innerHTML = "";
             comboCajaSahuma.innerHTML = "";
@@ -510,7 +541,7 @@
               var optP = document.createElement("option"); optP.value = nomEv; optP.innerText = nomEv; comboReporte.appendChild(optP);
             }
           }
-          
+
           if (listaBox) {
             if (globalRegistros.length === 0) {
               listaBox.innerHTML = "<p style='font-size:12px; color:#7f8c8d;'>No hay rezadores registrados aún.</p>";
@@ -521,17 +552,17 @@
               var r = globalRegistros[i];
               var div = document.createElement("div");
               div.className = "rezador-row";
-              
+
               var sponsorTxt = (r.sponsor && r.sponsor !== "-") ? " <br><b>🔀 Invitado por:</b> " + r.sponsor : "";
-              var yaConfirmado = (r.estado === "CONFIRMADO");
+              var yaConfirmado = (r.estado && r.estado.toString().toUpperCase() === "CONFIRMADO");
               div.style.borderLeftColor = (r.tipo === "Sahumador") ? "#7d3c98" : "#e74c3c";
               if (yaConfirmado) {
                 div.style.backgroundColor = "#eafaf1";
               }
-              
+
               var btnConfTexto = yaConfirmado ? "✅ Confirmado" : "📲 Confirmar";
               var btnConfColor = yaConfirmado ? "#27ae60" : "#0288d1";
-              
+
               div.innerHTML = "<b>👤 Nombre:</b> " + r.n + " (" + r.tipo + ") " + (yaConfirmado ? "<span style='color:#1e8449; font-weight:bold;'>[✅ CONFIRMADO]</span>" : "") + "<br>" +
                               "<b>📱 Teléfono:</b> " + r.w + "<br>" +
                               "<b>✨ Condición:</b> " + r.cat + sponsorTxt + "<br>" +
@@ -542,14 +573,56 @@
                                 '<button class="wa-send-btn" style="margin-top:0; width:45px; background-color:#c0392b;" onclick="ejecutarEliminacionFilaEnSheets(' + r.fila + ')">🗑️</button>' +
                               '</div>';
               listaBox.appendChild(div);
-
             }
           }
-          
           procesarListaTextoPlanoWhatsApp();
         }).catch(function(err) {
           if (listaBox) listaBox.innerHTML = "<p style='font-size:12px; color:#c0392b;'>Error de sincronización. Verifica la URL del Script.</p>";
         });
+    }
+
+    // AUTOCOMPLETAR NOMBRE DESDE PADRÓN ÚNICO AL DIGITAR WHATSAPP
+    function autocompletarPorWhatsApp(perfil) {
+      var idInputWa = (perfil === "sahumador") ? "telefonoSahumador" : "telefono";
+      var idInputNom = (perfil === "sahumador") ? "nombreSahumador" : "nombreRezador";
+      var idAviso = (perfil === "sahumador") ? "aviso-padron-sahumador" : "aviso-padron-asistente";
+
+      var elWa = document.getElementById(idInputWa);
+      var elNom = document.getElementById(idInputNom);
+      var elAviso = document.getElementById(idAviso);
+      if (!elWa || !elNom) return;
+
+      var telLimpio = elWa.value.replace(/[^0-9]/g, "");
+      if (telLimpio.length >= 8 && globalPadron[telLimpio]) {
+        elNom.value = globalPadron[telLimpio].nombre;
+        if (elAviso) {
+          elAviso.innerText = "✨ Reconocido en Padrón: " + globalPadron[telLimpio].nombre + " (" + globalPadron[telLimpio].rol + ")";
+          elAviso.style.display = "block";
+        }
+      } else if (elAviso) {
+        elAviso.style.display = "none";
+      }
+    }
+
+    // ACTUALIZAR DESPLEGABLE DE AÑOS DISPONIBLES
+    function actualizarSelectorAnios(anios, activo) {
+      var sel = document.getElementById("select-anio-stats");
+      if (!sel || !anios || anios.length === 0) return;
+      sel.innerHTML = "";
+      anios.forEach(function(a) {
+        var opt = document.createElement("option");
+        opt.value = a;
+        opt.text = (a === "actual") ? "Año en Curso (2027)" : ("Ciclo Histórico " + a);
+        if (a === activo) opt.selected = true;
+        sel.appendChild(opt);
+      });
+    }
+
+    // RECARGAR ESTADÍSTICAS AL CAMBIAR DE AÑO
+    function cambiarAnioEstadisticas() {
+      var sel = document.getElementById("select-anio-stats");
+      if (!sel) return;
+      cargarDatosDireccionNorte(sel.value);
     }
 
     // DIBUJAR ESTADÍSTICAS Y GRÁFICO DE BARRAS EN LA APP
@@ -559,9 +632,8 @@
       var boxT = document.getElementById("stat-box-templos");
       if (!boxS || !boxM || !boxT) return;
 
-      // 1. Ranking Sahumadores
       if (sahumadores.length === 0) {
-        boxS.innerHTML = "<p style='color:#7f8c8d;'>Sin registros en el historial aún.</p>";
+        boxS.innerHTML = "<p style='color:#7f8c8d;'>Sin registros en este ciclo aún.</p>";
       } else {
         var htmlS = "<table style='width:100%; border-collapse:collapse;'>";
         for (var i = 0; i < sahumadores.length; i++) {
@@ -572,13 +644,12 @@
         boxS.innerHTML = htmlS + "</table>";
       }
 
-      // 2. Gráfico de Barras Mensual + Menor Asistencia
       if (meses.length === 0) {
         boxM.innerHTML = "<p style='color:#7f8c8d;'>Sin datos mensuales aún.</p>";
       } else {
         var maxVal = 1;
         for (var m = 0; m < meses.length; m++) { if (meses[m].total > maxVal) maxVal = meses[m].total; }
-        
+
         var htmlM = "";
         for (var j = 0; j < meses.length; j++) {
           var item = meses[j];
@@ -586,7 +657,7 @@
           var esMenor = item.estado.indexOf("MENOR") !== -1;
           var colorBarra = esMenor ? "#e74c3c" : "#2980b9";
           var alertaTxt = esMenor ? " <span style='color:#c0392b; font-weight:bold;'>🔻 Menor</span>" : "";
-          
+
           htmlM += "<div style='margin-bottom:8px;'>" +
                    "<div style='display:flex; justify-content:space-between; margin-bottom:2px;'>" +
                      "<span><b>" + item.mes + "</b>" + alertaTxt + "</span>" +
@@ -599,7 +670,6 @@
         boxM.innerHTML = htmlM;
       }
 
-      // 3. Participantes por Templo
       if (templos.length === 0) {
         boxT.innerHTML = "<p style='color:#7f8c8d;'>Sin registros por templo aún.</p>";
       } else {
@@ -613,7 +683,7 @@
       }
     }
 
-    // DIBUJAR LOS 6 INDICADORES AVANZADOS EN LA PESTAÑA ESTADÍSTICAS
+    // DIBUJAR LOS 6 INDICADORES AVANZADOS Y CARGAR DIRECTORIO
     function renderizarEstadisticasExtra(extra) {
       var boxProp = document.getElementById("stat-box-proporcion");
       var boxSahT = document.getElementById("stat-box-sahum-tipo");
@@ -622,7 +692,10 @@
       var boxPro = document.getElementById("stat-box-promedios");
       if (!boxProp || !extra) return;
 
-      // 1. Comunidad vs. Invitados Nuevos
+      globalDirectorio = extra.directorio || new Array();
+      var outDir = document.getElementById("out-directorio-texto");
+      if (outDir) { outDir.style.display = "none"; outDir.innerText = ""; }
+
       var totAsist = (extra.comunidad || 0) + (extra.invitados || 0);
       var pctCom = totAsist > 0 ? Math.round((extra.comunidad / totAsist) * 100) : 0;
       var pctInv = totAsist > 0 ? (100 - pctCom) : 0;
@@ -636,7 +709,6 @@
           "<div style='width:" + pctInv + "%; background:#f7dc6f;'></div>" +
         "</div>";
 
-      // 2. Sahumadores: Tribu vs. Independientes (Pájaro Solitario)
       var totSah = (extra.sahumadoresTribu || 0) + (extra.sahumadoresIndep || 0);
       var pctTribu = totSah > 0 ? Math.round((extra.sahumadoresTribu / totSah) * 100) : 0;
       var pctIndep = totSah > 0 ? (100 - pctTribu) : 0;
@@ -650,8 +722,7 @@
           "<div style='width:" + pctIndep + "%; background:#d2b4de;'></div>" +
         "</div>";
 
-      // 3. Ranking de Puentes
-      var puentes = extra.puentes || [];
+      var puentes = extra.puentes || new Array();
       if (puentes.length === 0) {
         boxPue.innerHTML = "<p style='color:#7f8c8d;'>Sin registros de invitados referidos aún.</p>";
       } else {
@@ -664,10 +735,9 @@
         boxPue.innerHTML = hPue + "</table>";
       }
 
-      // 4. Participación por País
-      var paises = extra.paises || [];
+      var paises = extra.paises || new Array();
       if (paises.length === 0) {
-        boxPai.innerHTML = "<p style='color:#7f8c8d;'>Sin teléfonos válidos en el historial.</p>";
+        boxPai.innerHTML = "<p style='color:#7f8c8d;'>Sin teléfonos válidos en este ciclo.</p>";
       } else {
         var hPai = "<table style='width:100%; border-collapse:collapse;'>";
         paises.forEach(function(item) {
@@ -678,8 +748,7 @@
         boxPai.innerHTML = hPai + "</table>";
       }
 
-      // 5 y 6. Promedio por Tipo de Ceremonia + Días de Anticipación
-      var proms = extra.promediosTipo || [];
+      var proms = extra.promediosTipo || new Array();
       var hPro = "<table style='width:100%; border-collapse:collapse; margin-bottom:8px;'>";
       proms.forEach(function(item) {
         hPro += "<tr style='border-bottom:1px solid #eee;'>" +
@@ -694,15 +763,69 @@
       }
       boxPro.innerHTML = hPro;
     }
+    // GENERAR Y COPIAR DIRECTORIO DIVIDIDO CON TELÉFONOS
+    function generarDirectorioWhatsApp() {
+      var outBox = document.getElementById("out-directorio-texto");
+      if (!globalDirectorio || globalDirectorio.length === 0) {
+        alert("No hay registros en el ciclo seleccionado para generar el directorio.");
+        return;
+      }
+
+      var listaTribu = new Array();
+      var listaSolitarios = new Array();
+      var listaComunidad = new Array();
+      var listaInvitados = new Array();
+
+      globalDirectorio.forEach(function(p) {
+        var linea = p.nombre + " — 📱 " + (p.tel || "Sin número");
+        if (p.grupo === "tribu") listaTribu.push(linea);
+        else if (p.grupo === "solitarios") listaSolitarios.push(linea);
+        else if (p.grupo === "invitados") listaInvitados.push(linea);
+        else listaComunidad.push(linea);
+      });
+
+      function formatearBloque(titulo, arr) {
+        var res = titulo + " (" + arr.length + "):\n";
+        if (arr.length === 0) return res + "   _Sin registros_\n\n";
+        arr.forEach(function(item, idx) {
+          res += "   " + (idx + 1) + ". " + item + "\n";
+        });
+        return res + "\n";
+      }
+
+      var selAnio = document.getElementById("select-anio-stats");
+      var etiquetaCiclo = (selAnio && selAnio.value !== "actual") ? ("CICLO " + selAnio.value) : "AÑO EN CURSO";
+
+      var txt = "📇 *DIRECTORIO TRIBU JEYAJÉ (" + etiquetaCiclo + ")* 📇\n";
+      txt += "----------------------------------------\n\n";
+      txt += formatearBloque("🔥 *SAHUMADORES DE TRIBU*", listaTribu);
+      txt += formatearBloque("🦅 *PÁJAROS SOLITARIOS*", listaSolitarios);
+      txt += formatearBloque("👥 *MIEMBROS DE COMUNIDAD*", listaComunidad);
+      txt += formatearBloque("🌱 *INVITADOS NUEVOS*", listaInvitados);
+      txt += "----------------------------------------\nTotal contactos únicos: *" + globalDirectorio.length + "*";
+
+      outBox.innerText = txt;
+      outBox.style.display = "block";
+    }
+
+    function copiarDirectorioWhatsApp() {
+      var outBox = document.getElementById("out-directorio-texto");
+      if (outBox.style.display === "none" || !outBox.innerText) {
+        generarDirectorioWhatsApp();
+      }
+      if (!outBox.innerText) return;
+      navigator.clipboard.writeText(outBox.innerText).then(function() {
+        alert("📋 ¡Directorio copiado! Ya puedes pegarlo en WhatsApp.");
+      });
+    }
 
     // I) GENERAR LISTA DE ASISTENCIA EN TEXTO PLANO
-
     function procesarListaTextoPlanoWhatsApp() {
       var evSeleccionado = document.getElementById("select-reporte-evento").value;
       var outBox = document.getElementById("out-lista-texto");
       if (!evSeleccionado) { outBox.style.display = "none"; return; }
-      
-      var arrayAsistentes = []; var arrayServidores = [];
+
+      var arrayAsistentes = new Array(); var arrayServidores = new Array();
       for (var i = 0; i < globalRegistros.length; i++) {
         var reg = globalRegistros[i];
         if (reg.evento === evSeleccionado) {
@@ -713,18 +836,18 @@
           }
         }
       }
-      
+
       var txt = "🔥 *LISTA DE ASISTENCIA: " + evSeleccionado.toUpperCase() + "* 🔥\n";
       txt += "----------------------------------------\n\n";
       txt += "🔮 *SAHUMADORES (Servicio):*\n";
       if (arrayServidores.length === 0) txt += "   _Sin servidores asignados aún_\n";
       for (var s = 0; s < arrayServidores.length; s++) { txt += "   " + (s + 1) + ". " + arrayServidores[s] + "\n"; }
-      
+
       txt += "\n👥 *ASISTENTES REGISTRADOS:*\n";
       if (arrayAsistentes.length === 0) txt += "   _Sin participantes inscritos aún_\n";
       for (var a = 0; a < arrayAsistentes.length; a++) { txt += "   " + (a + 1) + ". " + arrayAsistentes[a] + "\n"; }
       txt += "\n----------------------------------------\n🎯 _Tribu Jeyajé Arco Iris_";
-      
+
       outBox.innerText = txt; outBox.style.display = "block";
     }
 
@@ -750,6 +873,7 @@
       fetch(WEB_APP_URL_NORTE, { method: "POST", mode: "no-cors", body: JSON.stringify({ action: "borrarCeremonia", filaTarget: numeroFila }) })
       .then(function() { setTimeout(cargarDatosDireccionNorte, 1000); });
     }
+
     // ARCHIVAR CEREMONIA TERMINADA EN HISTORIAL
     function ejecutarArchivadoEnHistorial() {
       var evSeleccionado = document.getElementById("select-reporte-evento").value;
@@ -767,7 +891,7 @@
         body: JSON.stringify({ action: "archivarCeremonia", eventoTarget: evSeleccionado })
       })
       .then(function() {
-        alert("✅ ¡Ceremonia archivada con éxito! Los registros ya están en el Historial y la lista activa quedó limpia.");
+        alert("✅ ¡Ceremonia archivada con éxito! Los registros ya están en el Historial y el Padrón Único quedó actualizado.");
         cargarDatosDireccionNorte();
       });
     }
@@ -790,12 +914,12 @@
     function dispararConfirmacionWhatsApp(indexRezador) {
       var item = globalRegistros[indexRezador];
       if (!item || !item.w || item.w === "-") { alert("Número de WhatsApp inválido."); return; }
-      
-      var fillFecha = "Fecha programada"; 
+
+      var fillFecha = "Fecha programada";
       var fillLugar = "Altar designado";
       for (var c = 0; c < globalCeremonias.length; c++) {
         if (globalCeremonias[c].nombre === item.evento) {
-          fillFecha = globalCeremonias[c].fecha; 
+          fillFecha = globalCeremonias[c].fecha;
           fillLugar = globalCeremonias[c].lugar;
           break;
         }
@@ -812,11 +936,10 @@
                               .replace(/{ceremonia}/gi, item.evento)
                               .replace(/{fecha}/gi, fillFecha)
                               .replace(/{lugar}/gi, fillLugar);
-      
+
       var numeroLimpio = item.w.toString().replace(/[^0-9]/g, "");
       var prefijo = "https:" + "//" + "wa.me" + "/";
 
-    // Guardar estado CONFIRMADO en Google Sheets en segundo plano
       item.estado = "CONFIRMADO";
       fetch(WEB_APP_URL_NORTE, {
         method: "POST",
